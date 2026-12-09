@@ -1658,4 +1658,4 @@ function weather_Haze() {
 
 
 	/*-------------------------------------------------------------*/
-	return false;
+	// return false;
