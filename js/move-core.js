@@ -1,16 +1,43 @@
-$(function(){
+/* move-core.js — ES6-compatible main application module.
+ * Handles URL selection, shared header/footer, navigation, page rendering,
+ * modal/portfolio interactions, clock, slideshow and responsive UI.
+ * Load after native-dom.js and weather-effects.js. */
+/*
+ * FUNCTIONAL AREAS (original order retained):
+ * 1. Site URL detection and JSON endpoint selection.
+ * 2. Loader/preloader startup and browser-specific background selection.
+ * 3. Dynamic footer/header creation from cover_data.json and header_data.json.
+ * 4. Page-title mapping and navigation state/URL/history handling.
+ * 5. Page bootstrap, responsive image-border sizing and header/menu behavior.
+ * 6. Logo/home navigation, telephone/SMS actions, desktop and mobile menus.
+ * 7. Portfolio year-grid generation and JSON-driven main/category page content.
+ * 8. Portfolio detail/modal content, keyboard focus trapping and popstate handling.
+ * 9. Scroll/wheel/index controls and visual hover interactions.
+ * 10. Clock/weather data presentation and slideshow controls/touch gestures.
+ *
+ * Migration notes:
+ * - The original function names (including historical spellings such as Sommon)
+ *   are deliberately preserved because inline scripts or other site files may call them.
+ * - Repeated page builders are retained rather than merged where their data filters differ.
+ * - The adapter intentionally keeps jQuery-style method names but uses native browser APIs.
+ * - Fetch-based JSON and fragment loading are asynchronous; callers should keep their
+ *   existing callback sequencing in mind when changing startup behavior.
+ */
+var portfolioindex_url;
+document.addEventListener('DOMContentLoaded', function moveApplicationReady() {
+var $ = window.$;
 	// var portfolioindex_url = 'https://cl0cktree.github.io/jsonframe';
 	// var portfolioindex_url = 'http://clocktree.dothome.co.kr/portfoliomain';
 	// var portfolioindex_url = 'http://clocktree.kr';
 	// var portfolioindex_url = 'http://www.clocktree.kr/portfoliomain'
-	var portfolioindex_url;
+
 	var jsonCover_data;
 	var jsonHeader_data;
 	var jsonFrame_data;
 	var body_tag = document.body;
 	var $body = $('body');
 	var scroll_framespeed = 1000/60;
-	var cal_year = 2025;
+	var cal_year = 2026;
 	var nav_num;
 	var nav_num_start;
 	var contents_head;
@@ -41,8 +68,14 @@ $(function(){
 			portfolioindex_url = 'http://clocktree.kr'
 			console.log('type_4 = '+portfolioindex_url);
 		}else if((this_url=='www.clocktree.kr/')||(this_url=='www.clocktree.kr/index.html')||(this_url=='www.clocktree.kr/sub/sub1.html')||(this_url=='www.clocktree.kr/sub/sub2.html')||(this_url=='www.clocktree.kr/sub/sub3.html')||(this_url=='www.clocktree.kr/sub/sub4.html')||(this_url=='www.clocktree.kr/sub/sub5.html')){
-			portfolioindex_url = 'http://www.clocktree.kr'
-			console.log('type_5 = '+portfolioindex_url);
+			console.log('type_5 = '+this.location.href.split('//')[0]);
+            if(this.location.href.split('//')[0]=='http:'){
+                portfolioindex_url = 'http://www.clocktree.kr'
+                console.log('type_5_1 = '+portfolioindex_url);
+            }else if(this.location.href.split('//')[0]=='https:'){
+                portfolioindex_url = 'https://www.clocktree.kr'
+                console.log('type_5_2 = '+portfolioindex_url);
+            }   
 		}else if((this_url=='www.clocktree.kr/portfoliomain/')||(this_url=='www.clocktree.kr/portfoliomain/index.html')||(this_url=='www.clocktree.kr/portfoliomain/sub/sub1.html')||(this_url=='www.clocktree.kr/portfoliomain/sub/sub2.html')||(this_url=='www.clocktree.kr/portfoliomain/sub/sub3.html')||(this_url=='www.clocktree.kr/portfoliomain/sub/sub4.html')||(this_url=='www.clocktree.kr/portfoliomain/sub/sub5.html')){
 			portfolioindex_url = 'http://www.clocktree.kr/portfoliomain'
 			console.log('type_6 = '+portfolioindex_url);
@@ -129,15 +162,15 @@ $(function(){
 	/*header를 구성하는 요소들을 json에서 data로 받아와서 자동으로 구성*/
 	function header_creat(){
 		if((name_header)&&(footer_contaner)){
-			// var nav_append=document.innerHtml('<nav class="section1-article1-nav" id="section1-article1-nav1"><div class="article1-nav1-topmenuwrap" id="article1-nav1-topmenuwrap1"><ul class="article1-nav1-topmenu" id="article1-nav1-topmenu1"></ul></div><div class="top-icon" id="phon-icon"><h2><span>HP icon - 모바일 기기에서 터치시 전화 연결</span></h2></div><div class="top-icon" id="menu-icon" tabindex="0"><h2><input type="checkbox" id="menu-icon-click" name="menu-icon-click"><label for="menu-icon-click"><span class="menu-icon-menubar">홈페이지 하단에 링크 가능한 메뉴바 표시</span></label></h2></div></nav>');
-			name_header.innerHTML='<nav class="section1-article1-nav" id="section1-article1-nav1"><div class="article1-nav1-toplogo" id="article1-nav1-toplogo1"></div><div class="article1-nav1-topmenuwrap" id="article1-nav1-topmenuwrap1"><ul class="article1-nav1-topmenu" id="article1-nav1-topmenu1"></ul></div><div class="top-icon" id="phon-icon"><h2><span>HP icon - 모바일 기기에서 터치시 전화 연결</span></h2></div><div class="top-icon" id="menu-icon" tabindex="0"><h2><input type="checkbox" id="menu-icon-click" name="menu-icon-click"><label for="menu-icon-click"><span class="menu-icon-menubar">홈페이지 하단에 링크 가능한 메뉴바 표시</span></label></h2></div></nav>';
+			// var nav_append=document.innerHtml('<nav class="section1-article1-nav" id="section1-article1-nav1"><div class="article1-nav1-topmenuwrap" id="article1-nav1-topmenuwrap1"><ul class="article1-nav1-topmenu" id="article1-nav1-topmenu1"></ul></div><div class="top-icon" id="phon-icon"><h2><span>HP icon - 모바일 기기에서 터치시 전화 연결</span></h2></div><div class="top-icon" id="menu-icon" tabindex="0" aria-hidden="false"><h2><input type="checkbox" id="menu-icon-click" name="menu-icon-click"><label for="menu-icon-click"><span class="menu-icon-menubar">홈페이지 하단에 링크 가능한 메뉴바 표시</span></label></h2></div></nav>');
+			name_header.innerHTML='<nav class="section1-article1-nav" id="section1-article1-nav1"><div class="article1-nav1-toplogo" id="article1-nav1-toplogo1"></div><div class="article1-nav1-topmenuwrap" id="article1-nav1-topmenuwrap1"><ul class="article1-nav1-topmenu" id="article1-nav1-topmenu1"></ul></div><div class="top-icon" id="phon-icon"><h2><span>HP icon - 모바일 기기에서 터치시 전화 연결</span></h2></div><div class="top-icon" id="menu-icon" tabindex="0" aria-hidden="false"><h2><input type="checkbox" id="menu-icon-click" name="menu-icon-click"><label for="menu-icon-click"><span class="menu-icon-menubar">홈페이지 하단에 링크 가능한 메뉴바 표시</span></label></h2></div></nav>';
 			footer_contaner.innerHTML='<div class="nav1-side-menu"><div class="side-menu-listwrap"><ul class="menu-list-ul"></ul></div></div><div class="top-btn">Top</div>';
 			var headerNum=0;
 			var nav1_toplogo=document.querySelector('.article1-nav1-toplogo');
 			$.getJSON(jsonCover_data, function(data){
 				$.each(data, function(I, item){
 					if(item.cover_kinds=='header'){
-						nav1_toplogo.innerHTML='<h1><a href="'+portfolioindex_url+item.cover_url+'" tabindex="0"><img src="'+portfolioindex_url+item.cover_img+'" alt="'+item.cover_alt+'"></a></h1>';
+						nav1_toplogo.innerHTML='<h1><a href="'+portfolioindex_url+item.cover_url+'" tabindex="0" aria-hidden="false"><img src="'+portfolioindex_url+item.cover_img+'" alt="'+item.cover_alt+'"></a></h1>';
 					};
 				});
 				if ($('#article1-nav1-topmenu1').css('display')=='block')
@@ -745,7 +778,7 @@ $(function(){
 			// }
 
 			if($('.article-main-scrollall').find('#main-scroll'+work_years+'-con')){
-				$('#main-scroll'+work_years+'-con').append('<div class="move-wrap move-wrap'+work_years+'"><div class="scrollall-con-box box-all-empty" id="scroll'+work_years+'-con-box0" aria-haspopup="true" role="button" tabindex="0" data-empty="true"><div id="con-box'+work_years+'-imgborder0" class="con-box-imgborder">\
+				$('#main-scroll'+work_years+'-con').append('<div class="move-wrap move-wrap'+work_years+'"><div class="scrollall-con-box box-all-empty" id="scroll'+work_years+'-con-box0" aria-haspopup="true" aria-hidden="false" role="button" tabindex="0" data-empty="true"><div id="con-box'+work_years+'-imgborder0" class="con-box-imgborder">\
 					<img src="https://cl0cktree.github.io/jsonframe/images/project/mistery3.gif" alt="내용없음"></div><div id="con-box'+work_years+'-caption0" class="con-box-caption"><span>내용없음</span></div></div></div>');
 			}
 
@@ -760,13 +793,13 @@ $(function(){
 			$.each(data, function(I, item){
 				frame_year=item.data_years;
 				function contents_box(){
-					$('.move-wrap'+work_years).append('<div class="scrollall-con-box" id="scroll'+work_years+'-con-box'+item.years_num+'" aria-haspopup="true" role="button" tabindex="0"><div id="con-box'+work_years+'-imgborder'+item.years_num+'" class="con-box-imgborder">\
+					$('.move-wrap'+work_years).append('<div class="scrollall-con-box" id="scroll'+work_years+'-con-box'+item.years_num+'" aria-haspopup="true" aria-hidden="false" role="button" tabindex="0"><div id="con-box'+work_years+'-imgborder'+item.years_num+'" class="con-box-imgborder">\
 					<img src="'+item.data_img+'" alt="'+item.data_alt+'"></div><div id="con-box'+work_years+'-caption'+item.years_num+'" class="con-box-caption"><span>'+item.data_title+'</span></div></div>');
 					
 					$('.move-wrap'+work_years).find('.box-all-empty').attr('data-empty','true').remove();
 				};
 				// function empty_box(){
-					// $('.move-wrap'+work_years).append('<div class="scrollall-con-box box-all-empty" id="scroll'+work_years+'-con-box0" aria-haspopup="true" role="button" tabindex="0" data-empty="true"><div id="con-box'+work_years+'-imgborder0" class="con-box-imgborder">\
+					// $('.move-wrap'+work_years).append('<div class="scrollall-con-box box-all-empty" id="scroll'+work_years+'-con-box0" aria-haspopup="true" aria-hidden="false" role="button" tabindex="0" data-empty="true"><div id="con-box'+work_years+'-imgborder0" class="con-box-imgborder">\
 					// <img src="https://cl0cktree.github.io/jsonframe/images/project/mistery3.gif" alt="내용없음"></div><div id="con-box'+work_years+'-caption0" class="con-box-caption"><span>내용없음</span></div></div>');
 				// };
 
@@ -850,12 +883,12 @@ $(function(){
 			$.each(data, function(I, item){
 				frame_year=item.data_years;
 				function contents_box(){
-					$('.move-wrap'+work_years).append('<div class="scrollall-con-box" id="scroll'+work_years+'-con-box'+item.years_num+'" aria-haspopup="true" role="button" tabindex="0"><div id="con-box'+work_years+'-imgborder'+item.years_num+'" class="con-box-imgborder">\
+					$('.move-wrap'+work_years).append('<div class="scrollall-con-box" id="scroll'+work_years+'-con-box'+item.years_num+'" aria-haspopup="true" aria-hidden="false" role="button" tabindex="0"><div id="con-box'+work_years+'-imgborder'+item.years_num+'" class="con-box-imgborder">\
 					<img src="'+item.data_img+'" alt="'+item.data_alt+'"></div><div id="con-box'+work_years+'-caption'+item.years_num+'" class="con-box-caption"><span>'+item.data_title+'</span></div></div>');
 					$('.move-wrap'+work_years).find('.box-all-empty').attr('data-empty','true').remove();
 				};
 				// function empty_box(){
-					// $('.move-wrap'+work_years).append('<div class="scrollall-con-box box-all-empty" id="scroll'+work_years+'-con-box0" aria-haspopup="true" role="button" tabindex="0" data-empty="true"><div id="con-box'+work_years+'-imgborder0" class="con-box-imgborder">\
+					// $('.move-wrap'+work_years).append('<div class="scrollall-con-box box-all-empty" id="scroll'+work_years+'-con-box0" aria-haspopup="true" aria-hidden="false" role="button" tabindex="0" data-empty="true"><div id="con-box'+work_years+'-imgborder0" class="con-box-imgborder">\
 					// <img src="https://cl0cktree.github.io/jsonframe/images/project/mistery3.gif" alt="내용없음"></div><div id="con-box'+work_years+'-caption0" class="con-box-caption"><span>내용없음</span></div></div>');
 				// };
 
@@ -926,13 +959,13 @@ $(function(){
 			$.each(data, function(I, item){
 				frame_year=item.data_years;
 				function contents_box(){
-					$('.move-wrap'+work_years).append('<div class="scrollall-con-box" id="scroll'+work_years+'-con-box'+item.years_num+'" aria-haspopup="true" role="button" tabindex="0"><div id="con-box'+work_years+'-imgborder'+item.years_num+'" class="con-box-imgborder">\
+					$('.move-wrap'+work_years).append('<div class="scrollall-con-box" id="scroll'+work_years+'-con-box'+item.years_num+'" aria-haspopup="true" aria-hidden="false" role="button" tabindex="0"><div id="con-box'+work_years+'-imgborder'+item.years_num+'" class="con-box-imgborder">\
 					<img src="'+item.data_img+'" alt="'+item.data_alt+'"></div><div id="con-box'+work_years+'-caption'+item.years_num+'" class="con-box-caption"><span>'+item.data_title+'</span></div></div>');
 					
 					$('.move-wrap'+work_years).find('.box-all-empty').attr('data-empty','true').remove();
 				};
 				// function empty_box(){
-					// $('.move-wrap'+work_years).append('<div class="scrollall-con-box box-all-empty" id="scroll'+work_years+'-con-box0" aria-haspopup="true" role="button" tabindex="0" data-empty="true"><div id="con-box'+work_years+'-imgborder0" class="con-box-imgborder">\
+					// $('.move-wrap'+work_years).append('<div class="scrollall-con-box box-all-empty" id="scroll'+work_years+'-con-box0" aria-haspopup="true" aria-hidden="false" role="button" tabindex="0" data-empty="true"><div id="con-box'+work_years+'-imgborder0" class="con-box-imgborder">\
 					// <img src="https://cl0cktree.github.io/jsonframe/images/project/mistery3.gif" alt="내용없음"></div><div id="con-box'+work_years+'-caption0" class="con-box-caption"><span>내용없음</span></div></div>');
 				// };
 
@@ -1003,13 +1036,13 @@ $(function(){
 			$.each(data, function(I, item){
 				frame_year=item.data_years;
 				function contents_box(){
-					$('.move-wrap'+work_years).append('<div class="scrollall-con-box" id="scroll'+work_years+'-con-box'+item.years_num+'" aria-haspopup="true" role="button" tabindex="0"><div id="con-box'+work_years+'-imgborder'+item.years_num+'" class="con-box-imgborder">\
+					$('.move-wrap'+work_years).append('<div class="scrollall-con-box" id="scroll'+work_years+'-con-box'+item.years_num+'" aria-haspopup="true" aria-hidden="false" role="button" tabindex="0"><div id="con-box'+work_years+'-imgborder'+item.years_num+'" class="con-box-imgborder">\
 					<img src="'+item.data_img+'" alt="'+item.data_alt+'"></div><div id="con-box'+work_years+'-caption'+item.years_num+'" class="con-box-caption"><span>'+item.data_title+'</span></div></div>');
 					
 					$('.move-wrap'+work_years).find('.box-all-empty').attr('data-empty','true').remove();
 				};
 				// function empty_box(){
-					// $('.move-wrap'+work_years).append('<div class="scrollall-con-box box-all-empty" id="scroll'+work_years+'-con-box0" aria-haspopup="true" role="button" tabindex="0" data-empty="true"><div id="con-box'+work_years+'-imgborder0" class="con-box-imgborder">\
+					// $('.move-wrap'+work_years).append('<div class="scrollall-con-box box-all-empty" id="scroll'+work_years+'-con-box0" aria-haspopup="true" aria-hidden="false" role="button" tabindex="0" data-empty="true"><div id="con-box'+work_years+'-imgborder0" class="con-box-imgborder">\
 					// <img src="https://cl0cktree.github.io/jsonframe/images/project/mistery3.gif" alt="내용없음"></div><div id="con-box'+work_years+'-caption0" class="con-box-caption"><span>내용없음</span></div></div>');
 				// };
 
@@ -1080,13 +1113,13 @@ $(function(){
 			$.each(data, function(I, item){
 				frame_year=item.data_years;
 				function contents_box(){
-					$('.move-wrap'+work_years).append('<div class="scrollall-con-box" id="scroll'+work_years+'-con-box'+item.years_num+'" aria-haspopup="true" role="button" tabindex="0"><div id="con-box'+work_years+'-imgborder'+item.years_num+'" class="con-box-imgborder">\
+					$('.move-wrap'+work_years).append('<div class="scrollall-con-box" id="scroll'+work_years+'-con-box'+item.years_num+'" aria-haspopup="true" aria-hidden="false" role="button" tabindex="0"><div id="con-box'+work_years+'-imgborder'+item.years_num+'" class="con-box-imgborder">\
 					<img src="'+item.data_img+'" alt="'+item.data_alt+'"></div><div id="con-box'+work_years+'-caption'+item.years_num+'" class="con-box-caption"><span>'+item.data_title+'</span></div></div>');
 					
 					$('.move-wrap'+work_years).find('.box-all-empty').attr('data-empty','true').remove();
 				};
 				// function empty_box(){
-					// $('.move-wrap'+work_years).append('<div class="scrollall-con-box box-all-empty" id="scroll'+work_years+'-con-box0" aria-haspopup="true" role="button" tabindex="0" data-empty="true"><div id="con-box'+work_years+'-imgborder0" class="con-box-imgborder">\
+					// $('.move-wrap'+work_years).append('<div class="scrollall-con-box box-all-empty" id="scroll'+work_years+'-con-box0" aria-haspopup="true" aria-hidden="false" role="button" tabindex="0" data-empty="true"><div id="con-box'+work_years+'-imgborder0" class="con-box-imgborder">\
 					// <img src="https://cl0cktree.github.io/jsonframe/images/project/mistery3.gif" alt="내용없음"></div><div id="con-box'+work_years+'-caption0" class="con-box-caption"><span>내용없음</span></div></div>');
 				// };
 
@@ -1164,7 +1197,7 @@ $(function(){
 			$.each(data, function(I, item){
 				frame_year=item.data_years;
 				function contents_box(){
-					$('.move-wrap'+work_years).append('<div class="scrollall-con-box" id="scroll'+work_years+'-con-box'+item.years_num+'" aria-haspopup="true" role="button" tabindex="0"><div id="con-box'+work_years+'-imgborder'+item.years_num+'" class="con-box-imgborder">\
+					$('.move-wrap'+work_years).append('<div class="scrollall-con-box" id="scroll'+work_years+'-con-box'+item.years_num+'" aria-haspopup="true" aria-hidden="false" role="button" tabindex="0"><div id="con-box'+work_years+'-imgborder'+item.years_num+'" class="con-box-imgborder">\
 					<img src="'+item.data_img+'" alt="'+item.data_alt+'"></div><div id="con-box'+work_years+'-caption'+item.years_num+'" class="con-box-caption"><span>'+item.data_title+'</span></div></div>');
 					$('.move-wrap'+work_years).find('.box-all-empty').attr('data-empty','true').remove();
 				};
@@ -1199,14 +1232,14 @@ $(function(){
 			var conbox_contentswrap = document.getElementById('all-filter-conbox');
 			var filter_conbox_contentswrap = document.getElementById('filter-conbox-contentswrap');
 
-			$('.body-section-content, header, footer').find('[tabindex]').attr('tabindex','-1');
-			$('#all-filter-conbox').find('[tabindex]').attr('tabindex','0');
+			$('.body-section-content, header, footer').find('[tabindex]').attr({'tabindex':'-1', 'aria-hidden':'true'});
+			$('#all-filter-conbox').find('[tabindex]').attr({'tabindex':'0', 'aria-hidden':'false'});
 			$('#all-filter-conbox').find('[tabindex]').eq(0).focus();
 			
 			conbox_contentswrap.addEventListener('keydown', function(e){
 				var this_on_focus;
 
-				var con_range = $('.all-filter-conbox, .conbox-contents-view, .email_wrap').find('.filter-title-closebtn, .filter-conbox-contentswrap, .mail_form').find('a[href], area[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button, button:not([disabled]), iframe, object, embed, *[tabindex], *[contenteditable]');
+				var con_range = $('.all-filter-conbox, .conbox-contents-view').find('.filter-title-closebtn, .filter-conbox-contentswrap').find('a[href], area[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button, button:not([disabled]), iframe, object, embed, *[tabindex], *[contenteditable]');
 				var con_first = con_range.eq(0);
 				var con_last = con_range.eq(con_range.length-1);
 				
@@ -1216,41 +1249,28 @@ $(function(){
 				var last_content = conbox_contentswrap.querySelectorAll(focus_content)[conbox_content.length-1];
 
 				console.log('last_content = '+conbox_content.length);
+
 				if (e.keyCode === 27){
 					focus_still();
 				}else{
 					this_on_focus = document.activeElement;
-					// if(e.keyCode===9){
-					// 	if((e.keyCode===9 && !e.shiftKey)&&(this_on_focus==last_content)){
-					// 		console.log('pop ride this_1');
-					// 		first_content.focus();
-					// 		e.preventDefault();
-					// 	}
-					// 	if((e.keyCode===9 && e.shiftKey)&&(this_on_focus==first_content)) {
-					// 		console.log('pop ride this_2');
-					// 		last_content.focus();
-					// 		// first_content.focus();
-					// 		e.preventDefault();
-					// 	}
-					// }
-					if((e.keyCode===9 && !e.shiftKey)&&(this_on_focus==last_content)){
+					if ((e.keyCode===9 && !e.shiftKey)&&(this_on_focus==last_content)) {
+
 						console.log('pop ride this_1');
 						first_content.focus();
-						e.preventDefault();
-					};
-					if((e.keyCode===9 && e.shiftKey)&&(this_on_focus==first_content)){
+					}
+					if((e.keyCode===9 && e.shiftKey)&&(this_on_focus==first_content)) {
 						console.log('pop ride this_2');
 						last_content.focus();
-						// first_content.focus();
-						e.preventDefault();
-					};
+					}
 				};
+				e.preventDefault();
 			});
 
 			filter_conbox_contentswrap.addEventListener('keydown', function(e){
 				var this_on_focus;
 
-				var con_range = $('.all-filter-conbox, .conbox-contents-view, .email_wrap').find('.filter-title-closebtn, .filter-conbox-contentswrap').find('a[href], area[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button, button:not([disabled]), iframe, object, embed, *[tabindex], *[contenteditable]');
+				var con_range = $('.all-filter-conbox, .conbox-contents-view').find('.filter-title-closebtn, .filter-conbox-contentswrap').find('a[href], area[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button, button:not([disabled]), iframe, object, embed, *[tabindex], *[contenteditable]');
 				var con_first = con_range.eq(0);
 				var con_last = con_range.eq(con_range.length-1);
 				
@@ -1265,28 +1285,14 @@ $(function(){
 					focus_still();
 				}else{
 					this_on_focus = document.activeElement;
-					// if(e.keyCode===9){
-					// 	if ((this_on_focus==last_content)&&(last_content.style.display!=='none')) {
-					// 		console.log('pop ride this_3');
-					// 		first_content.focus();
-					// 		e.preventDefault();
-					// 	}
-					// 	if((e.keyCode===9 && e.shiftKey)&&(this_on_focus==first_content)) {
-					// 		console.log('pop ride this_4');
-					// 		last_content.focus();
-					// 		// first_content.focus();
-					// 		e.preventDefault();
-					// 	}
-					// }
 					if ((e.keyCode===9 && !e.shiftKey)&&(this_on_focus==last_content)) {
+
 						console.log('pop ride this_1');
 						first_content.focus();
-						e.preventDefault();
 					}
 					if((e.keyCode===9 && e.shiftKey)&&(this_on_focus==first_content)) {
 						console.log('pop ride this_2');
 						last_content.focus();
-						e.preventDefault();
 					}
 					if (e.keyCode===13){
 						console.log('in a this ='+$(this).attr('class'));
@@ -1299,6 +1305,7 @@ $(function(){
 						};
 					}
 				};
+				e.preventDefault();
 			});
 		}
 	};
@@ -1308,8 +1315,8 @@ $(function(){
 			var filter_landing_contents = document.getElementById('click-all-filter-landing');
 			console.log('landing focus on!');
 
-			$('.body-section-content, header, footer').find('[tabindex]').attr('tabindex','-1');
-			$('#click-all-filter-landing').find('[tabindex]').attr('tabindex','0');
+			$('.body-section-content, header, footer').find('[tabindex]').attr({'tabindex':'-1', 'aria-hidden':'true'});
+			$('#click-all-filter-landing').find('[tabindex]').attr({'tabindex':'0', 'aria-hidden':'false'});
 			$('#click-all-filter-landing').find('[tabindex]').eq(0).focus();
 
 			filter_landing_contents.addEventListener('keydown', function(e){
@@ -1324,22 +1331,21 @@ $(function(){
 				this_on_focus = document.activeElement;
 				if ((e.keyCode===9 && !e.shiftKey)&&(this_on_focus==last_content)) {
 	
-					console.log('pop ride this_3');
+					console.log('pop ride this_1');
 					first_content.focus();
-					e.preventDefault();
 				}
 				if((e.keyCode===9 && e.shiftKey)&&(this_on_focus==first_content)) {
-					console.log('pop ride this_4');
+					console.log('pop ride this_2');
 					last_content.focus();
-					e.preventDefault();
 				}
+				e.preventDefault();
 			});
 		}
 	};
 
 	function focus_still(){ // 낮은 단계의 레이어 선택 요소에 포커스 유지
-		$('#all-filter-conbox').find('[tabindex]').attr('tabindex','-1');
-		$('.body-section-content, header, footer').find('[tabindex]').attr('tabindex','0');
+		$('#all-filter-conbox').find('[tabindex]').attr({'tabindex':'-1', 'aria-hidden':'true'});
+		$('.body-section-content, header, footer').find('[tabindex]').attr({'tabindex':'0', 'aria-hidden':'false'});
 		$('.filter-title-closebtn').click();
 		console.log('$layer_sel = '+$layer_sel);
 		$layer_sel.focus();
@@ -2001,6 +2007,12 @@ $(function(){
 			}else if ((this==document.getElementById('con-box9-imgborder3'))||(this==document.getElementById('con-box9-caption3'))||(this==document.getElementById('scroll9-con-box3')))
 			{
 				datasum = portfolioindex_url+'/data/data.html #filter-conbox-contents37';
+			}else if ((this==document.getElementById('con-box10-imgborder1'))||(this==document.getElementById('con-box10-caption1'))||(this==document.getElementById('scroll10-con-box1')))
+			{
+				datasum = portfolioindex_url+'/data/data.html #filter-conbox-contents38';
+			}else if ((this==document.getElementById('con-box10-imgborder2'))||(this==document.getElementById('con-box10-caption2'))||(this==document.getElementById('scroll10-con-box2')))
+			{
+				datasum = portfolioindex_url+'/data/data.html #filter-conbox-contents39';
 			}
 
 			else{
@@ -2009,7 +2021,7 @@ $(function(){
 
 			$('#click-all-filter-index').html('<div class="filter-loader-loadingbox"><div class="loader-loadingbox-spin"><div class="loadingbox-spin-inaroundf"></div></div></div>')
 			$('.click-all-filter').fadeIn('fast',function(){
-				$('.click-all-filter').html('<div id="all-filter-conbox" class="all-filter-conbox"><button type="button" id="filter-title-closebtn" class="filter-title-closebtn" tabindex="0"><img src="'+portfolioindex_url+'/images/closebtn.png" alt="결과물 자세히보기 종료"></button><div id="filter-conbox-contentswrap" class="filter-conbox-contentswrap"></div></div>');
+				$('.click-all-filter').html('<div id="all-filter-conbox" class="all-filter-conbox"><button type="button" id="filter-title-closebtn" class="filter-title-closebtn" tabindex="0" aria-hidden="false"><img src="'+portfolioindex_url+'/images/closebtn.png" alt="결과물 자세히보기 종료"></button><div id="filter-conbox-contentswrap" class="filter-conbox-contentswrap"></div></div>');
 				$('.filter-conbox-contentswrap').load(datasum);
 				conbox_contents();
 			});
@@ -2032,7 +2044,8 @@ $(function(){
 			$('#click-all-filter-index').html('');
 			$('.click-all-filter').fadeOut('fast');
 			$('#click-all-filter-index').html('<div class="filter-loader-loadingbox"><div class="loader-loadingbox-spin"><div class="loadingbox-spin-inaroundf"></div></div></div>');
-			$('.scrollall-con-box').attr({'tabindex':'0'});
+			$('.scrollall-con-box').attr({'tabindex':'0','aria-hidden':'false'});
+            $('.body-section-content, header, footer').find('[tabindex]').attr({'tabindex':'0','aria-hidden':'false'});
 			$layer_sel.focus();
 		}
 		// else if ((event.type=='keydown')&&((event.keyCode||event.which)===9)||(event.shiftKey&&(event.keyCode||event.which)===9)){
@@ -2061,137 +2074,14 @@ $(function(){
 	$('.body-footer-contaner').on('click keydown fadeIn', '.email_btn', function(event){
 		event.preventDefault();
 		event.stopPropagation();
-		var filter_conbox_contentswrap = document.querySelector('.filter-conbox-contentswrap');
 		$layer_sel = $(this);
 		$body.css({'overflow-y':'hidden'});
 		$('.scrollall-con-box').attr({'tabindex':'-1'});
 		$('#click-all-filter-index').html('<div class="filter-loader-loadingbox"><div class="loader-loadingbox-spin"><div class="loadingbox-spin-inaroundf"></div></div></div>')
 		$('.click-all-filter').fadeIn('fast',function(){
-			$('.click-all-filter').append(`<div id="all-filter-conbox" class="all-filter-conbox"><button type="button" id="filter-title-closebtn" class="filter-title-closebtn" tabindex="0">
-				<img src="`+portfolioindex_url+`/images/closebtn.png" alt="결과물 자세히보기 종료"></button><div id="filter-conbox-contentswrap" class="filter-conbox-contentswrap">
-				<div class="email_wrap" id="email_wrap"><form id="mail_form"><div class="contact_form" id="contact_form"><h3>이메일 문의</h3><table id="mail_table" class="mail_table">
-							<tr><th>이메일</th><td><input type="text" inputmode="email" id="email" name="email" size="32" tabindex="0" placeholder="이메일 입력" aria-hidden="false" aria-label="이메일 입력" required/>
-							</td></tr><tr><th>보내는 사람</th><td><input type="text" inputmode="text" id="name" name="name" size="32" tabindex="0" placeholder="이름 입력" aria-hidden="false" aria-label="이름 입력" required/>
-							</td></tr><tr><th>제목</th><td><input type="text" inputmode="text" id="title" name="title" size="128" tabindex="0" placeholder="제목 입력" aria-hidden="false" aria-label="제목 입력" required/>
-							</td></tr><tr><th>내용</th><td><textarea id="message" name="message" rows="5" cols="26" tabindex="0" placeholder="내용 입력" aria-hidden="false" aria-label="내용 입력" required></textarea>
-							</td></tr><tr><td colspan="2" class="ps_1">(답변이 필요 하신 분은 꼭 연락처를 남겨주세요.)</td></tr><tr><td colspan="2" style="padding-top:20px;">
-							<button id="path_button" type="submit" tabindex="-1" aria-hidden="true" aria-label="문의하기 버튼" value="문의하기">문의하기</button>
-							<button id="h_button" type="button" tabindex="0" aria-hidden="false" aria-label="문의하기 버튼" value="문의하기">문의하기</button>
-							</td></tr></table></div></form>
-							<div class="dimm_filter"><div class="popup_content"><p></p><button id="popup_close" type="button" tabindex="-1" aria-hidden="false" aria-label="확인 버튼" value="확인">확인</button></div></div></div>
-				</div></div>`);
-			// $('.filter-conbox-contentswrap').html('<iframe src="'+portfolioindex_url+'/sub/email.html" width="100%" height="485px" frame-border="0" marginheight="0" marginwidth="0" scrolling="yes"></iframe>');
-			// filter_conbox_contentswrap.innerHTML=`<div class="email_wrap" id="email_wrap"><form id="mail_form"><div class="contact_form" id="contact_form"><h3>이메일 문의</h3><table id="mail_table" class="mail_table">
-							// <tr><th>이메일</th><td><input type="text" id="email" name="email" size="32" tabindex="1" placeholder="이메일 입력" aria-hidden="false" aria-label="이메일 입력" required/>
-							// </td></tr><tr><th>보내는 사람</th><td><input type="text" id="name" name="name" size="32" tabindex="2" placeholder="이름 입력" aria-hidden="false" aria-label="이름 입력" required/>
-							// </td></tr><tr><th>제목</th><td><input type="text" id="title" name="title" size="128" tabindex="3" placeholder="제목 입력" aria-hidden="false" aria-label="제목 입력" required/>
-							// </td></tr><tr><th>내용</th><td><textarea id="message" name="message" rows="5" cols="26" tabindex="4" placeholder="내용 입력" aria-hidden="false" aria-label="내용 입력" required></textarea>
-							// </td></tr><tr><td colspan="2" class="ps_1">(답변이 필요 하신 분은 꼭 연락처를 남겨주세요.)</td></tr><tr><td colspan="2" style="padding-top:20px;">
-							// <button id="h_button" type="button" tabindex="5" aria-hidden="false" aria-label="문의하기 버튼" value="문의하기">문의하기</button>
-							// <button id="path_button" type="submit" tabindex="-1" aria-hidden="true" aria-label="문의하기 버튼" value="문의하기">문의하기</button></td></tr></table></div></form>
-							// <div class="dimm_filter"><div class="popup_content"><p></p><button id="popup_close" type="button" tabindex="5" aria-hidden="false" aria-label="확인 버튼" value="확인">확인</button></div></div></div>`;
-			setTimeout( function(){
-				console.log('--- email out ---');
-				if(document.querySelector('.email_wrap')){
-					var e_mail_wrap = document.querySelector('.email_wrap');
-					var p_button = document.getElementById('path_button');
-					var h_button = document.getElementById('h_button');
-					var e_mail = document.getElementById('email');
-					var e_name = document.getElementById('name');
-					var e_title = document.getElementById('title');
-					var message_input = document.getElementById('message');
-					var popup_content = document.querySelector('.popup_content');
-					var dimm_filter = document.querySelector('.dimm_filter');
-					var popup_close = document.getElementById('popup_close');
-					var vali;
-					
-					console.log('--- email in ---');
-					$('.email_wrap').find('[tabindex]').attr('tabindex','0');
-					$('.email_wrap').find('[tabindex]').eq(0).focus();
-
-					function h_button_click(){
-						// popup_content = document.querySelector('.popup_content');
-						vali = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
-						console.log('dimm_filter = '+dimm_filter.className);
-
-						dimm_filter.classList.add('on');
-						if(e_mail.value==''){
-							popup_content.querySelector('p').innerHTML+='<span>이메일을 입력 해주세요.</span><br>';
-						};
-						if((e_mail.value!=='')&&(!vali.test(e_mail.value))){
-							popup_content.querySelector('p').innerHTML+='<span>이메일 주소가 형식에 맞지 않습니다.</span><br>';
-						}
-						if(e_name.value==''){
-							popup_content.querySelector('p').innerHTML+='<span>이름을 입력 해주세요.</span><br>';
-						};
-						if(e_title.value==''){
-							popup_content.querySelector('p').innerHTML+='<span>제목을 입력 해주세요.</span><br>';
-						};
-						if(message_input.value==''){
-							popup_content.querySelector('p').innerHTML+='<span>내용을 입력 해주세요.</span><br>';
-						};
-						if(e_mail.value!=''&&e_name.value!=''&&e_title.value!=''&&message_input.value!=''&&vali.test(e_mail.value)){
-							p_button.click();
-							dimm_filter.classList.remove('on');
-						};
-						form_tabindex.forEach(function(item){
-							item.setAttribute('tabindex','-1');
-						});
-						popup_close.setAttribute('tabindex','0');
-						popup_close.focus();
-					};
-					popup_close.addEventListener('click',function(e){
-						dimm_filter.classList.remove('on');
-						popup_content.querySelector('p').innerHTML='';
-						form_tabindex.forEach(function(item){
-							item.setAttribute('tabindex','0');
-						});
-						popup_close.setAttribute('tabindex','-1');
-					});
-					// popup_content.addEventListener('keydown',function(e){
-					//     if((e.keyCode=='27')||(e.key=='Escape')||(e.keyCode=='13')||(e.key=='Enter')){
-					//         dimm_filter.classList.remove('on');
-					//         popup_content.querySelector('p').innerHTML='';
-					//     }
-					// });
-					h_button.addEventListener('click',h_button_click);
-
-
-					document.getElementById('mail_form').addEventListener('submit', function(event) {
-						event.preventDefault();
-						popup_content = document.querySelector('.popup_content');
-						dimm_filter = document.querySelector('.dimm_filter');
-						// these IDs from the previous steps
-						emailjs.sendForm('clocktree', 'template_n3hysjz', this)
-							.then(() => {
-									// console.log('SUCCESS!');
-									dimm_filter.classList.add('on');
-									popup_content.querySelector('p').innerHTML+='<span>메일이 발송 되었습니다.</span><br>';
-									// alert('메일이 발송 되었습니다.');
-									e_mail.value='';
-									e_name.value='';
-									e_title.value='';
-									message_input.value='';
-									form_tabindex.forEach(function(item){
-										item.setAttribute('tabindex','0');
-									});
-									popup_close.setAttribute('tabindex','-1');
-								}, (error) => {
-									// console.log('FAILED...', error);
-									dimm_filter.classList.add('on');
-									popup_content.querySelector('p').innerHTML+='<span>메일 발송에 실패하였습니다.</span><br>';
-									form_tabindex.forEach(function(item){
-										item.setAttribute('tabindex','0');
-									});
-									popup_close.setAttribute('tabindex','-1');
-									// alert('메일 발송에 실패하였습니다.');
-								});
-					});
-				};
-
-
-				conbox_contents();
-			}, 50);
+			$('.click-all-filter').html('<div id="all-filter-conbox" class="all-filter-conbox"><button type="button" id="filter-title-closebtn" class="filter-title-closebtn" tabindex="0" aria-hidden="false"><img src="'+portfolioindex_url+'/images/closebtn.png" alt="결과물 자세히보기 종료"></button><div id="filter-conbox-contentswrap" class="filter-conbox-contentswrap"></div></div>');
+			$('.filter-conbox-contentswrap').html('<iframe src="'+portfolioindex_url+'/sub/sns.html"></iframe>');
+			conbox_contents();
 		});
 		// return false;
 		// $layer_sel.focus();
@@ -2201,9 +2091,9 @@ $(function(){
 			$('#click-all-filter-landing').css({'z-index':'-10','opacity':'0'})
 			// $('.move-wrap1').animate({'opacity':'1'},300)
 			$('.move-wrap1').addClass('on');
-			$('#click-all-filter-landing').find('[tabindex]').attr('tabindex','-1');
+			$('#click-all-filter-landing').find('[tabindex]').attr({'tabindex':'-1', 'aria-hidden':'true'});
 			$body.css({'overflow-y':''});
-			$('.body-section-content, header, footer').find('[tabindex]').attr('tabindex','0');
+			$('.body-section-content, header, footer').find('[tabindex]').attr({'tabindex':'0', 'aria-hidden':'false'});
 			stop_clock();
 		}
 	});
@@ -2331,7 +2221,7 @@ $(function(){
 							weather_Clouds();
 						}else if((wearther_out=='Overcast')&&((wearther_out!==null)||(wearther_out!==''))){
 							weather_Overcast();
-						}else if((wearther_out=='Mist'||wearther_out=='Fog')&&((wearther_out!==null)||(wearther_out!==''))){
+						}else if((wearther_out=='Mist')&&((wearther_out!==null)||(wearther_out!==''))){
 							weather_Mist();
 						}else if((wearther_out=='Haze')&&((wearther_out!==null)||(wearther_out!==''))){
 							weather_Haze();
@@ -2940,1647 +2830,4 @@ $(function(){
 		});
 	};
 
-	/*------------------------------------------------------------*/
-//=============램덤 방울 particle============
-	function bubble_background1(){
-		var b_canbus=document.querySelector('.main-scrollall-backb');
-		//setInterval(function(){/*처음에 딜레이를 주고 싶으면 이것도 활성화*/
-		for (var i=1; i<5; ++i)
-		{
-			(function(i){
-				setTimeout(function(){
-					setInterval(function(){/*기본적인 딜레이 조절.처음 부부과 같이 활성화시 처음 시간+기본딜레이 시간 후에 시작 됨.*/
-						var pb=Math.floor(Math.random()*60)+15;
-						var bl=Math.floor(Math.random()*92)+4;
-						var bt=Math.floor(Math.random()*5)+10;
-						var hbt=bt/2;
-						//var btm=hbt*200;
-						var bubble='<span class="bubble" id="bubble'+i+'" style="width:'+pb+'px;height:'+pb+'px;left:'+bl+'%;border:2px solid rgba(0,0,0,0.15);animation:bubble-act '+hbt+'s linear infinite;"></span>';
-						var bo=$('#bubble'+i);
-						b_canbus.insertAdjacentHTML('beforeend',bubble);
-						if (bo)
-						{
-							bo.remove(b_canbus.bo);
-						};
-					},2600);
-				},i*300);
-			})(i);
-		}
-		//},2600);
-	};
-	//===es6버전 original version=====================
-	// function bubble_background2(){
-	// 	const b_canbus=document.querySelector('.main-scrollall-backb');
-	// 	const circleArray = [];
-	// 	let loopCancel;
-	// 	const canvas = document.createElement('canvas');
-	// 	const context = canvas.getContext('2d');
-	// 	b_canbus.appendChild(canvas);
-
-	// 	function toRadian(d) {
-	// 		return d * Math.PI / 180;
-	// 	}
-
-	// 	class Circle {
-	// 		constructor(info) {
-	// 			this.index = info.index;
-	// 			this.x = info.x;
-	// 			this.y = info.y;
-	// 			this.speed = info.speed;
-	// 			this.radius = info.radius;
-	// 			this.startAngle = info.startAngle;
-	// 			this.endAngle = info.endAngle;
-	// 			this.clockwise = info.clockwise;
-	// 			this.draw();
-	// 		}
-
-	// 		draw() {
-	// 			context.beginPath();
-	// 			context.arc(this.x, this.y, this.radius, this.startAngle, this.endAngle, toRadian(360), this.clockwise);
-	// 			context.fillStyle = 'rgba(255, 255, 255, 0)';
-	// 			context.fill();
-	// 			context.strokeStyle = 'rgba(0, 0, 0, 0.15)';
-	// 			context.lineWidth = '2';
-	// 			context.stroke();
-	// 			context.closePath();
-	// 			context.fillStyle = '#fff';
-	// 			//context.font = '30px bold sans-serif';
-	// 			context.textAlign = "center";
-	// 			//context.fillText(this.index, this.x, this.y+10);
-	// 		}
-	// 	}
-
-	// 	function setLayout() {
-	// 		canvas.width = window.innerWidth;
-	// 		canvas.height = window.innerHeight;
-	// 	}
-
-	// 	function init() {
-	// 		setLayout();
-	// 		let x;
-	// 		let y;
-	// 		let speed;
-	// 		let circle;
-
-	// 		for (let i = 0; i < 5; i++) {
-	// 			x = (Math.random() * window.innerWidth * 0.6)+(Math.random() * window.innerWidth * 0.4);
-	// 			y = Math.random() * window.innerHeight * 0.9; //높이 random생성.
-	// 			//y = window.innerHeight+100; //처음부터 맨 아래에서 생성하고 싶은 경우 사용.
-	// 			speed = Math.random()*3 + 2;
-	// 			circle = new Circle({
-	// 				index: i,
-	// 				x: x,
-	// 				y: y,
-	// 				speed: speed,
-	// 				radius : Math.floor(Math.random()*30)+10,
-	// 				startAngle : 360,
-	// 				endAngle : 350,
-	// 				clockwise : false
-	// 			});
-	// 			circleArray.push(circle);
-	// 		}
-
-	// 		render();
-	// 	}
-
-
-	// 	function render() {
-	// 		context.clearRect(0, 0, canvas.width, canvas.height);
-	// 		let circle;
-	// 		for (let i = 0; i < circleArray.length; i++) {
-	// 			circle = circleArray[i];
-	// 			circle.y -= circle.speed;
-	// 			if (circle.y < -circle.radius) {
-	// 				circle.y = canvas.height;
-	// 				circle.x = (Math.random() * window.innerWidth * 0.6)+(Math.random() * window.innerWidth * 0.4);
-	// 				circle.radius = Math.floor(Math.random()*60)+15;
-	// 			}
-	// 			circle.draw();
-	// 		}
-	// 		loopCancel=requestAnimationFrame(render);
-	// 	}
-	// 	init();
-	// 	window.addEventListener('resize', setLayout);
-	// }
-	//==========================================================================
-
-	function _instanceof(left, right) { if (right != null && typeof Symbol !== "undefined" && right[Symbol.hasInstance]) { return !!right[Symbol.hasInstance](left); } else { return left instanceof right; } }
-	function _classCallCheck(instance, Constructor) { if (!_instanceof(instance, Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
-	function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
-	function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); return Constructor; }
-
-	function bubble_background2() {
-		var b_canbus = document.querySelector('.main-scrollall-backb');
-		var circleArray = [];
-		var loopCancel;
-		var canvas = document.createElement('canvas');
-		b_canbus.appendChild(canvas);
-		b_canbus.querySelector('canvas').classList.add('background_bubble');
-		var background_bubble = document.querySelector('.background_bubble');
-		var context = background_bubble.getContext('2d');
-
-		function toRadian(d) {
-			return d * Math.PI / 180;
-		}
-
-		var Circle =
-		/*#__PURE__*/
-		function () {
-			function Circle(info) {
-			_classCallCheck(this, Circle);
-
-			this.index = info.index;
-			this.x = info.x;
-			this.y = info.y;
-			this.speed = info.speed;
-			this.radius = info.radius;
-			this.startAngle = info.startAngle;
-			this.endAngle = info.endAngle;
-			this.clockwise = info.clockwise;
-			this.draw();
-			}
-
-			_createClass(Circle, [{
-			key: "draw",
-			value: function draw() {
-				context.beginPath();
-				context.arc(this.x, this.y, this.radius, this.startAngle, this.endAngle, toRadian(360), this.clockwise);
-				context.fillStyle = 'rgba(255, 255, 255, 0)';
-				context.fill();
-				context.strokeStyle = 'rgba(0, 0, 0, 0.15)';
-				context.lineWidth = '2';
-				context.stroke();
-				context.closePath();
-				context.fillStyle = '#fff';
-				//context.font = '30px bold sans-serif';
-				context.textAlign = "center";
-				//context.fillText(this.index, this.x, this.y+10);
-				}
-			}]);
-
-		return Circle;
-	}();
-
-		function setLayout() {
-			background_bubble.width = window.innerWidth;
-			background_bubble.height = window.innerHeight*1.2;
-		}
-
-		function init() {
-			setLayout();
-			var x;
-			var y;
-			var speed;
-			var circle;
-
-			for (var i = 0; i < 5; i++) {
-			x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-			y = Math.random() * window.innerHeight * 0.9; //높이 random생성.
-			//y = window.innerHeight+100; //처음부터 맨 아래에서 생성하고 싶은 경우 사용.
-
-			speed = Math.random() * 3 + 2;
-			circle = new Circle({
-				index: i,
-				x: x,
-				y: y,
-				speed: speed,
-				radius: Math.floor(Math.random() * 30) + 20,
-				startAngle: 360,
-				endAngle: 350,
-				clockwise: false
-			});
-			circleArray.push(circle);
-			}
-
-			render();
-		}
-
-		function render() {
-			context.clearRect(0, 0, background_bubble.width, background_bubble.height);
-			var circle;
-
-			for (var i = 0; i < circleArray.length; i++) {
-			circle = circleArray[i];
-			circle.y -= circle.speed; // 움직임을 아래에서 위로 주고 싶을 때 사용.
-			// circle.y += circle.speed; // 움직임을 위에서 아래로 주고 싶을 때 사용.
-
-			// 움직임을 아래에서 위로 주고 싶을 때 사용.
-			if (circle.y < -circle.radius) {
-				circle.y = background_bubble.height;
-				circle.x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-				circle.radius = Math.floor(Math.random() * 30) + 20;
-			}
-			//  움직임을 위에서 아래로 주고 싶을 때 사용.
-			// if (circle.y > background_bubble.height) {
-			// 	circle.y = 0;
-			// 	circle.x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-			// 	circle.radius = Math.floor(Math.random() * 30) + 20;
-			// }
-
-			circle.draw();
-			}
-
-			loopCancel = requestAnimationFrame(render);
-		}
-
-		init();
-		window.addEventListener('resize', setLayout);
-	};
-//==========================================================
-//================particle weather==========================
-function weather_Clear() {
-	var b_canbus = document.querySelector('#click-all-filter-landing');
-	var circleArray = [];
-	var loopCancel;
-	var canvas = document.createElement('canvas');	
-	b_canbus.appendChild(canvas);
-	b_canbus.querySelector('canvas').classList.add('weather_canvas');
-	var weather_canvas = document.querySelector('.weather_canvas');
-	var context = weather_canvas.getContext('2d');
-	weather_canvas.style.zIndex = '-1';
-
-	function toRadian(d) {
-		return d * Math.PI / 180;
-	}
-
-	var Circle =
-	/*#__PURE__*/
-	function () {
-		function Circle(info) {
-		_classCallCheck(this, Circle);
-		this.index = info.index;
-		this.x = info.x;
-		this.y = info.y;
-		this.width = info.width;
-        this.height = info.height;
-		this.speed = info.speed;
-		this.radius = info.radius;
-		this.startAngle = info.startAngle;
-		this.endAngle = info.endAngle;
-		this.clockwise = info.clockwise;
-		this.draw();
-		}
-
-		_createClass(Circle, [{
-		key: "draw",
-		value: function draw() {
-			var weather_img_src = portfolioindex_url+'/images/weather/weather_Clear.png';
-			var weather_img = new Image();
-        	weather_img.src = weather_img_src;
-
-			// context.beginPath();
-			// context.arc(this.x, this.y, this.radius, this.startAngle, this.endAngle, toRadian(360), this.clockwise);
-			// context.fillStyle = 'rgba(255, 255, 255, 0)';
-			// context.fill();
-			// context.strokeStyle = 'rgba(0, 0, 0, 0.08)';
-			// context.lineWidth = '2';
-			// context.stroke();
-			// context.closePath();
-			// context.fillStyle = '#fff';
-			// context.font = '30px bold sans-serif';
-			// context.textAlign = "center";
-			// context.fillText(this.index, this.x, this.y+10);
-
-			context.drawImage(weather_img, this.x, this.y, this.width, this.height);
-			}
-		}]);
-
-	return Circle;
-}();
-	var boxArray = []; // Box의 인스턴스들을 넣을 배열
-	var phase; // 1: 기본상태 2: 패널 등장 3: 패널 보기
-	function setLayout() {
-		canvas.width = window.innerWidth;
-		canvas.height = window.innerHeight*1.2;
-	}
-
-	function init() {
-		setLayout();
-		var x;
-		var y;
-		var speed;
-		var circle;
-		var random_math;
-
-		for (var i = 0; i < 8; i++) {
-			x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-			y = Math.random() * window.innerHeight * 0.9; //높이 random생성.
-			//y = window.innerHeight+100; //처음부터 맨 아래에서 생성하고 싶은 경우 사용.
-
-			random_math = Math.floor(Math.random() * 90) + 80;
-
-			speed = Math.random() * 3 + 1;
-			circle = new Circle({
-				index: i,
-				x: x,
-				y: y,
-				speed: speed,
-				radius: Math.floor(Math.random() * 30) + 20,
-				startAngle: 360,
-				endAngle: 350,
-				clockwise: false,
-				width: random_math,
-                height: random_math
-			});
-			circleArray.push(circle);
-		}
-
-		render();
-	}
-
-	function render() {
-		context.clearRect(0, 0, canvas.width, canvas.height);
-		var circle;
-
-		for (var i = 0; i < circleArray.length; i++) {
-			circle = circleArray[i];
-			circle.y -= circle.speed; // 움직임을 아래에서 위로 주고 싶을 때 사용.
-			// circle.y += circle.speed; // 움직임을 위에서 아래로 주고 싶을 때 사용.
-
-			// 움직임을 아래에서 위로 주고 싶을 때 사용.
-			if (circle.y < -circle.radius) {
-				circle.y = canvas.height;
-				circle.x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-				circle.radius = Math.floor(Math.random() * 30) + 20;
-			}
-			//  움직임을 위에서 아래로 주고 싶을 때 사용.
-			// if (circle.y > canvas.height) {
-			// 	circle.y = 0;
-			// 	circle.x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-			// 	circle.radius = Math.floor(Math.random() * 30) + 20;
-			// }
-
-			circle.draw();
-		}
-
-		switch (phase) {
-			case 1:
-				weather_canvas.panelScale = 0.1;
-				weather_canvas.selectedBox = null;
-
-				for (let i = 0; i < boxArray.length; i++) {
-					box = boxArray[i];
-					// box.y = box.y - box.speed; //축약 전 모습.
-					
-					// box.y -= box.speed; //움직임을 아래에서 위로 주고 싶을 때 사용.
-					box.y += box.speed; //움직임을 위에서 아래로 주고 싶을 때 사용.
-
-					// origin 움직임을 아래에서 위로 주고 싶을 때 사용.
-					// if (box.y < -box.height) {
-					//     box.y = pan_box.height;
-					// }
-
-					// 움직임을 위에서 아래로 주고 싶을 때 사용.
-					if (box.y > pan_box.height) {
-						box.y = 0;
-					}
-
-				}
-				
-				break;
-			case 2:
-				panel.draw();
-				// panelScale += 0.02;
-				weather_canvas.panelScale = weather_canvas.panelScale + (1 - weather_canvas.panelScale)*0.05;
-				weather_canvas.panelAngle = weather_canvas.panelScale * 720;
-
-				if (weather_canvas.panelScale >= 0.999) {
-					weather_canvas.panelScale = 1;
-					phase = 3;
-				}
-				break;
-			case 3:
-				panel.draw();
-				panel.displayContent();
-				break;
-		}
-
-		loopCancel = requestAnimationFrame(render);
-	}
-
-	function boxClickHandler(e) {
-		var box;
-		for (var i = 0; i < circleArray.length; i++) {
-			box = circleArray[i];
-			if (
-				e.layerX > box.x &&
-				e.layerX < box.x + box.width &&
-				e.layerY > box.y &&
-				e.layerY < box.y + box.height
-			) {
-				weather_canvas.selectedBox = box;
-			}
-		}
-	
-		if (phase === 1 && weather_canvas.selectedBox) {
-			phase = 2;
-		} else if (phase === 3) {
-			phase = 1;
-		}
-	};
-
-	init();
-	var contents_inside = document.getElementById('contents-button-inside');
-	window.addEventListener('resize', setLayout);
-	contents_inside.addEventListener('click', boxClickHandler);
-};
-
-function weather_Fine() {
-	var b_canbus = document.querySelector('#click-all-filter-landing');
-	var circleArray = [];
-	var loopCancel;
-	var canvas = document.createElement('canvas');	
-	b_canbus.appendChild(canvas);
-	b_canbus.querySelector('canvas').classList.add('weather_canvas');
-	var weather_canvas = document.querySelector('.weather_canvas');
-	var context = weather_canvas.getContext('2d');
-	weather_canvas.style.zIndex = '-1';
-
-	function toRadian(d) {
-		return d * Math.PI / 180;
-	}
-
-	var Circle =
-	/*#__PURE__*/
-	function () {
-		function Circle(info) {
-			_classCallCheck(this, Circle);
-			this.index = info.index;
-			this.x = info.x;
-			this.y = info.y;
-			this.width = info.width;
-			this.height = info.height;
-			this.speed = info.speed;
-			this.radius = info.radius;
-			this.startAngle = info.startAngle;
-			this.endAngle = info.endAngle;
-			this.clockwise = info.clockwise;
-			this.draw();
-		}
-
-		_createClass(Circle, [{
-		key: "draw",
-		value: function draw() {
-			var weather_img_src = portfolioindex_url+'/images/weather/weather_Clear.png';
-			var weather_img = new Image();
-        	weather_img.src = weather_img_src;
-
-			// context.beginPath();
-			// context.arc(this.x, this.y, this.radius, this.startAngle, this.endAngle, toRadian(360), this.clockwise);
-			// context.fillStyle = 'rgba(255, 255, 255, 0)';
-			// context.fill();
-			// context.strokeStyle = 'rgba(0, 0, 0, 0.08)';
-			// context.lineWidth = '2';
-			// context.stroke();
-			// context.closePath();
-			// context.fillStyle = '#fff';
-			// context.font = '30px bold sans-serif';
-			// context.textAlign = "center";
-			// context.fillText(this.index, this.x, this.y+10);
-
-			context.drawImage(weather_img, this.x, this.y, this.width, this.height);
-			}
-		}]);
-
-	return Circle;
-}();
-	var boxArray = []; // Box의 인스턴스들을 넣을 배열
-	var phase; // 1: 기본상태 2: 패널 등장 3: 패널 보기
-	function setLayout() {
-		canvas.width = window.innerWidth;
-		canvas.height = window.innerHeight*1.2;
-	}
-
-	function init() {
-		setLayout();
-		var x;
-		var y;
-		var speed;
-		var circle;
-		var random_math;
-
-		for (var i = 0; i < 8; i++) {
-			x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-			y = Math.random() * window.innerHeight * 0.9; //높이 random생성.
-			//y = window.innerHeight+100; //처음부터 맨 아래에서 생성하고 싶은 경우 사용.
-
-			random_math = Math.floor(Math.random() * 90) + 80;
-
-			speed = Math.random() * 3 + 1;
-			circle = new Circle({
-				index: i,
-				x: x,
-				y: y,
-				speed: speed,
-				radius: Math.floor(Math.random() * 30) + 20,
-				startAngle: 360,
-				endAngle: 350,
-				clockwise: false,
-				width: random_math,
-                height: random_math
-			});
-			circleArray.push(circle);
-		}
-
-		render();
-	}
-
-	function render() {
-		context.clearRect(0, 0, canvas.width, canvas.height);
-		var circle;
-
-		for (var i = 0; i < circleArray.length; i++) {
-			circle = circleArray[i];
-			circle.y -= circle.speed; // 움직임을 아래에서 위로 주고 싶을 때 사용.
-			// circle.y += circle.speed; // 움직임을 위에서 아래로 주고 싶을 때 사용.
-
-			// 움직임을 아래에서 위로 주고 싶을 때 사용.
-			if (circle.y < -circle.radius) {
-				circle.y = canvas.height;
-				circle.x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-				circle.radius = Math.floor(Math.random() * 30) + 20;
-			}
-			//  움직임을 위에서 아래로 주고 싶을 때 사용.
-			// if (circle.y > canvas.height) {
-			// 	circle.y = 0;
-			// 	circle.x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-			// 	circle.radius = Math.floor(Math.random() * 30) + 20;
-			// }
-
-			circle.draw();
-		}
-
-		switch (phase) {
-			case 1:
-				weather_canvas.panelScale = 0.1;
-				weather_canvas.selectedBox = null;
-
-				for (let i = 0; i < boxArray.length; i++) {
-					box = boxArray[i];
-					// box.y = box.y - box.speed; //축약 전 모습.
-					
-					// box.y -= box.speed; //움직임을 아래에서 위로 주고 싶을 때 사용.
-					box.y += box.speed; //움직임을 위에서 아래로 주고 싶을 때 사용.
-
-					// origin 움직임을 아래에서 위로 주고 싶을 때 사용.
-					// if (box.y < -box.height) {
-					//     box.y = pan_box.height;
-					// }
-
-					// 움직임을 위에서 아래로 주고 싶을 때 사용.
-					if (box.y > pan_box.height) {
-						box.y = 0;
-					}
-
-				}
-				
-				break;
-			case 2:
-				panel.draw();
-				// panelScale += 0.02;
-				weather_canvas.panelScale = weather_canvas.panelScale + (1 - weather_canvas.panelScale)*0.05;
-				weather_canvas.panelAngle = weather_canvas.panelScale * 720;
-
-				if (weather_canvas.panelScale >= 0.999) {
-					weather_canvas.panelScale = 1;
-					phase = 3;
-				}
-				break;
-			case 3:
-				panel.draw();
-				panel.displayContent();
-				break;
-		}
-
-		loopCancel = requestAnimationFrame(render);
-	}
-
-	function boxClickHandler(e) {
-		var box;
-		for (var i = 0; i < circleArray.length; i++) {
-			box = circleArray[i];
-			if (
-				e.layerX > box.x &&
-				e.layerX < box.x + box.width &&
-				e.layerY > box.y &&
-				e.layerY < box.y + box.height
-			) {
-				weather_canvas.selectedBox = box;
-			}
-		}
-	
-		if (phase === 1 && weather_canvas.selectedBox) {
-			phase = 2;
-		} else if (phase === 3) {
-			phase = 1;
-		}
-	};
-
-	init();
-	var contents_inside = document.getElementById('contents-button-inside');
-	window.addEventListener('resize', setLayout);
-	contents_inside.addEventListener('click', boxClickHandler);
-};
-
-function weather_Wind() {
-	var b_canbus = document.querySelector('#click-all-filter-landing');
-	var circleArray = [];
-	var loopCancel;
-	var canvas = document.createElement('canvas');
-	b_canbus.appendChild(canvas);
-	b_canbus.querySelector('canvas').classList.add('weather_canvas');
-	var weather_canvas = document.querySelector('.weather_canvas');
-	var context = weather_canvas.getContext('2d');
-	weather_canvas.style.zIndex = '-1';
-
-	function toRadian(d) {
-		return d * Math.PI / 180;
-	}
-
-	var Circle =
-	/*#__PURE__*/
-	function () {
-		function Circle(info) {
-			_classCallCheck(this, Circle);
-			this.index = info.index;
-			this.x = info.x;
-			this.y = info.y;
-			this.width = info.width;
-			this.height = info.height;
-			this.speed = info.speed;
-			this.radius = info.radius;
-			this.startAngle = info.startAngle;
-			this.endAngle = info.endAngle;
-			this.clockwise = info.clockwise;
-			this.draw();
-		}
-
-		_createClass(Circle, [{
-		key: "draw",
-		value: function draw() {
-
-			var weather_img_src = portfolioindex_url+'/images/weather/weather_Clear.png';
-			var weather_img = new Image();
-        	weather_img.src = weather_img_src;
-
-			// context.beginPath();
-			// context.arc(this.x, this.y, this.radius, this.startAngle, this.endAngle, toRadian(360), this.clockwise);
-			// context.fillStyle = 'rgba(255, 255, 255, 0)';
-			// context.fill();
-			// context.strokeStyle = 'rgba(0, 0, 0, 0.08)';
-			// context.lineWidth = '2';
-			// context.stroke();
-			// context.closePath();
-			// context.fillStyle = '#fff';
-			// context.font = '30px bold sans-serif';
-			// context.textAlign = "center";
-			// context.fillText(this.index, this.x, this.y+10);
-
-			context.drawImage(weather_img, this.x, this.y, this.width, this.height);
-			}
-		}]);
-
-	return Circle;
-}();
-	var boxArray = []; // Box의 인스턴스들을 넣을 배열
-	var phase; // 1: 기본상태 2: 패널 등장 3: 패널 보기
-	function setLayout() {
-		canvas.width = window.innerWidth;
-		canvas.height = window.innerHeight*1.2;
-	}
-
-	function init() {
-		setLayout();
-		var x;
-		var y;
-		var speed;
-		var circle;
-
-		for (var i = 0; i < 8; i++) {
-			x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-			y = Math.random() * window.innerHeight * 0.9; //높이 random생성.
-			//y = window.innerHeight+100; //처음부터 맨 아래에서 생성하고 싶은 경우 사용.
-
-			random_math = Math.floor(Math.random() * 90) + 80;
-
-			speed = Math.random() * 3 + 1;
-			circle = new Circle({
-				index: i,
-				x: x,
-				y: y,
-				speed: speed,
-				radius: Math.floor(Math.random() * 30) + 20,
-				startAngle: 360,
-				endAngle: 350,
-				clockwise: false,
-				width: random_math,
-                height: random_math
-			});
-			circleArray.push(circle);
-		}
-
-		render();
-	}
-
-	function render() {
-		context.clearRect(0, 0, canvas.width, canvas.height);
-		var circle;
-
-		for (var i = 0; i < circleArray.length; i++) {
-			circle = circleArray[i];
-			circle.x += circle.speed; // 움직임을 좌에서 우로 주고 싶을 때 사용.
-			circle.y -= circle.speed; // 움직임을 아래에서 위로 주고 싶을 때 사용.
-			// circle.y += circle.speed; // 움직임을 위에서 아래로 주고 싶을 때 사용.
-
-			// 움직임을 아래에서 위로 주고 싶을 때 사용.
-			if (circle.y < -circle.radius) {
-				circle.y = canvas.height;
-				circle.x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-				circle.radius = Math.floor(Math.random() * 30) + 20;
-			}
-			//  움직임을 위에서 아래로 주고 싶을 때 사용.
-			// if (circle.y > canvas.height) {
-			// 	circle.y = 0;
-			// 	circle.x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-			// 	circle.radius = Math.floor(Math.random() * 30) + 20;
-			// }
-
-			// if (circle.x > circle.radius) {
-			// 	circle.y = canvas.height;
-			// 	circle.x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-			// 	circle.radius = Math.floor(Math.random() * 30) + 20;
-			// }
-
-			circle.draw();
-		}
-
-		switch (phase) {
-			case 1:
-				weather_canvas.panelScale = 0.1;
-				weather_canvas.selectedBox = null;
-
-				for (let i = 0; i < boxArray.length; i++) {
-					box = boxArray[i];
-					// box.y = box.y - box.speed; //축약 전 모습.
-					
-					// box.y -= box.speed; //움직임을 아래에서 위로 주고 싶을 때 사용.
-					box.y += box.speed; //움직임을 위에서 아래로 주고 싶을 때 사용.
-
-					// origin 움직임을 아래에서 위로 주고 싶을 때 사용.
-					// if (box.y < -box.height) {
-					//     box.y = pan_box.height;
-					// }
-
-					// 움직임을 위에서 아래로 주고 싶을 때 사용.
-					if (box.y > pan_box.height) {
-						box.y = 0;
-					}
-
-				}
-				
-				break;
-			case 2:
-				panel.draw();
-				// panelScale += 0.02;
-				weather_canvas.panelScale = weather_canvas.panelScale + (1 - weather_canvas.panelScale)*0.05;
-				weather_canvas.panelAngle = weather_canvas.panelScale * 720;
-
-				if (weather_canvas.panelScale >= 0.999) {
-					weather_canvas.panelScale = 1;
-					phase = 3;
-				}
-				break;
-			case 3:
-				panel.draw();
-				panel.displayContent();
-				break;
-		}
-
-		loopCancel = requestAnimationFrame(render);
-	}
-
-	function boxClickHandler(e) {
-		var box;
-		for (var i = 0; i < circleArray.length; i++) {
-			box = circleArray[i];
-			if (
-				e.layerX > box.x &&
-				e.layerX < box.x + box.width &&
-				e.layerY > box.y &&
-				e.layerY < box.y + box.height
-			) {
-				weather_canvas.selectedBox = box;
-			}
-		}
-	
-		if (phase === 1 && weather_canvas.selectedBox) {
-			phase = 2;
-		} else if (phase === 3) {
-			phase = 1;
-		}
-	};
-
-	init();
-	var contents_inside = document.getElementById('contents-button-inside');
-	window.addEventListener('resize', setLayout);
-	contents_inside.addEventListener('click', boxClickHandler);
-};
-
-function weather_Rain() {
-	var b_canbus = document.querySelector('#click-all-filter-landing');
-	var circleArray = [];
-	var loopCancel;
-	var canvas = document.createElement('canvas');	
-	b_canbus.appendChild(canvas);
-	b_canbus.querySelector('canvas').classList.add('weather_canvas');
-	var weather_canvas = document.querySelector('.weather_canvas');
-	var context = weather_canvas.getContext('2d');
-	weather_canvas.style.zIndex = '-1';
-
-	function toRadian(d) {
-		return d * Math.PI / 180;
-	}
-
-	var Circle =
-	/*#__PURE__*/
-	function () {
-		function Circle(info) {
-			_classCallCheck(this, Circle);
-			this.index = info.index;
-			this.x = info.x;
-			this.y = info.y;
-			this.width = info.width;
-			this.height = info.height;
-			this.speed = info.speed;
-			this.radius = info.radius;
-			this.startAngle = info.startAngle;
-			this.endAngle = info.endAngle;
-			this.clockwise = info.clockwise;
-			this.draw();
-		}
-
-		_createClass(Circle, [{
-		key: "draw",
-		value: function draw() {
-			var weather_img_src = portfolioindex_url+'/images/weather/weather_Rain.png';
-			var weather_img = new Image();
-        	weather_img.src = weather_img_src;
-
-			// context.beginPath();
-			// context.arc(this.x, this.y, this.radius, this.startAngle, this.endAngle, toRadian(360), this.clockwise);
-			// context.fillStyle = 'rgba(255, 255, 255, 0)';
-			// context.fill();
-			// context.strokeStyle = 'rgba(0, 0, 0, 0.08)';
-			// context.lineWidth = '2';
-			// context.stroke();
-			// context.closePath();
-			// context.fillStyle = '#fff';
-			// context.font = '30px bold sans-serif';
-			// context.textAlign = "center";
-			// context.fillText(this.index, this.x, this.y+10);
-
-			context.drawImage(weather_img, this.x, this.y, this.width, this.height);
-			}
-		}]);
-
-	return Circle;
-}();
-
-	function setLayout() {
-		canvas.width = window.innerWidth;
-		canvas.height = window.innerHeight*1.2;
-	}
-
-	function init() {
-		setLayout();
-		var x;
-		var y;
-		var speed;
-		var circle;
-		var random_math;
-
-		for (var i = 0; i < 56; i++) {
-		x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-		y = Math.random() * window.innerHeight * 0.9; //높이 random생성.
-		//y = window.innerHeight+100; //처음부터 맨 아래에서 생성하고 싶은 경우 사용.
-
-		speed = Math.random() * 3 + 40;
-		random_math = Math.floor(Math.random() * 20) + 40;
-
-		circle = new Circle({
-			index: i,
-			x: x,
-			y: y,
-			speed: speed,
-			radius: Math.floor(Math.random() * 30) + 20,
-			startAngle: 360,
-			endAngle: 350,
-			clockwise: false,
-			width: random_math,
-            height: random_math
-		});
-		circleArray.push(circle);
-		}
-
-		render();
-	}
-
-	function render() {
-		context.clearRect(0, 0, canvas.width, canvas.height);
-		var circle;
-
-		for (var i = 0; i < circleArray.length; i++) {
-		circle = circleArray[i];
-		// circle.y -= circle.speed; // 움직임을 아래에서 위로 주고 싶을 때 사용.
-		circle.y += circle.speed; // 움직임을 위에서 아래로 주고 싶을 때 사용.
-
-		// 움직임을 아래에서 위로 주고 싶을 때 사용.
-		// if (circle.y < -circle.radius) {
-		// 	circle.y = canvas.height;
-		// 	circle.x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-		// 	circle.radius = Math.floor(Math.random() * 30) + 20;
-		// }
-		//  움직임을 위에서 아래로 주고 싶을 때 사용.
-		if (circle.y > canvas.height) {
-			circle.y = 0;
-			circle.x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-			circle.radius = Math.floor(Math.random() * 30) + 20;
-		}
-
-		circle.draw();
-		}
-
-		loopCancel = requestAnimationFrame(render);
-	}
-
-	init();
-	window.addEventListener('resize', setLayout);
-};
-
-function weather_Snow() {
-	var b_canbus = document.querySelector('#click-all-filter-landing');
-	var circleArray = [];
-	var loopCancel;
-	var canvas = document.createElement('canvas');	
-	b_canbus.appendChild(canvas);
-	b_canbus.querySelector('canvas').classList.add('weather_canvas');
-	var weather_canvas = document.querySelector('.weather_canvas');
-	var context = weather_canvas.getContext('2d');
-	weather_canvas.style.zIndex = '-1';
-
-	function toRadian(d) {
-		return d * Math.PI / 180;
-	}
-
-	var Circle =
-	/*#__PURE__*/
-	function () {
-		function Circle(info) {
-			_classCallCheck(this, Circle);
-			this.index = info.index;
-			this.x = info.x;
-			this.y = info.y;
-			this.width = info.width;
-			this.height = info.height;
-			this.speed = info.speed;
-			this.radius = info.radius;
-			this.startAngle = info.startAngle;
-			this.endAngle = info.endAngle;
-			this.clockwise = info.clockwise;
-			this.draw();
-		}
-
-		_createClass(Circle, [{
-		key: "draw",
-		value: function draw() {
-			var weather_img_src = portfolioindex_url+'/images/weather/weather_Snow.png';
-			var weather_img = new Image();
-        	weather_img.src = weather_img_src;
-
-			// context.beginPath();
-			// context.arc(this.x, this.y, this.radius, this.startAngle, this.endAngle, toRadian(360), this.clockwise);
-			// context.fillStyle = 'rgba(255, 255, 255, 0)';
-			// context.fill();
-			// context.strokeStyle = 'rgba(0, 0, 0, 0.08)';
-			// context.lineWidth = '2';
-			// context.stroke();
-			// context.closePath();
-			// context.fillStyle = '#fff';
-			// context.font = '30px bold sans-serif';
-			// context.textAlign = "center";
-			// context.fillText(this.index, this.x, this.y+10);
-
-			context.drawImage(weather_img, this.x, this.y, this.width, this.height);
-			}
-		}]);
-
-	return Circle;
-}();
-
-	function setLayout() {
-		canvas.width = window.innerWidth;
-		canvas.height = window.innerHeight*1.2;
-	}
-
-	function init() {
-		setLayout();
-		var x;
-		var y;
-		var speed;
-		var circle;
-		var random_math;
-
-		for (var i = 0; i < 56; i++) {
-		x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-		y = Math.random() * window.innerHeight * 0.9; //높이 random생성.
-		//y = window.innerHeight+100; //처음부터 맨 아래에서 생성하고 싶은 경우 사용.
-
-		speed = Math.random() * 3 + 7;
-		random_math = Math.floor(Math.random() * 10) + 10;
-
-		circle = new Circle({
-			index: i,
-			x: x,
-			y: y,
-			speed: speed,
-			radius: Math.floor(Math.random() * 30) + 20,
-			startAngle: 360,
-			endAngle: 350,
-			clockwise: false,
-			width: random_math,
-            height: random_math
-		});
-		circleArray.push(circle);
-		}
-
-		render();
-	}
-
-	function render() {
-		context.clearRect(0, 0, canvas.width, canvas.height);
-		var circle;
-
-		for (var i = 0; i < circleArray.length; i++) {
-		circle = circleArray[i];
-		// circle.y -= circle.speed; // 움직임을 아래에서 위로 주고 싶을 때 사용.
-		circle.y += circle.speed; // 움직임을 위에서 아래로 주고 싶을 때 사용.
-
-		// 움직임을 아래에서 위로 주고 싶을 때 사용.
-		// if (circle.y < -circle.radius) {
-		// 	circle.y = canvas.height;
-		// 	circle.x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-		// 	circle.radius = Math.floor(Math.random() * 30) + 20;
-		// }
-		//  움직임을 위에서 아래로 주고 싶을 때 사용.
-		if (circle.y > canvas.height) {
-			circle.y = 0;
-			circle.x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-			circle.radius = Math.floor(Math.random() * 30) + 20;
-		}
-
-		circle.draw();
-		}
-
-		loopCancel = requestAnimationFrame(render);
-	}
-
-	init();
-	window.addEventListener('resize', setLayout);
-};
-
-function weather_Clouds() {
-	var b_canbus = document.querySelector('#click-all-filter-landing');
-	var circleArray = [];
-	var loopCancel;
-	var canvas = document.createElement('canvas');	
-	b_canbus.appendChild(canvas);
-	b_canbus.querySelector('canvas').classList.add('weather_canvas');
-	var weather_canvas = document.querySelector('.weather_canvas');
-	var context = weather_canvas.getContext('2d');
-	weather_canvas.style.zIndex = '-1';
-
-	function toRadian(d) {
-		return d * Math.PI / 180;
-	}
-
-	var Circle =
-	/*#__PURE__*/
-	function () {
-		function Circle(info) {
-			_classCallCheck(this, Circle);
-			this.index = info.index;
-			this.x = info.x;
-			this.y = info.y;
-			this.width = info.width;
-			this.height = info.height;
-			this.speed = info.speed;
-			this.radius = info.radius;
-			this.startAngle = info.startAngle;
-			this.endAngle = info.endAngle;
-			this.clockwise = info.clockwise;
-			this.draw();
-		}
-
-		_createClass(Circle, [{
-		key: "draw",
-		value: function draw() {
-			var weather_img_src = portfolioindex_url+'/images/weather/weather_Clouds.png';
-			var weather_img = new Image();
-        	weather_img.src = weather_img_src;
-
-			// context.beginPath();
-			// context.arc(this.x, this.y, this.radius, this.startAngle, this.endAngle, toRadian(360), this.clockwise);
-			// context.fillStyle = 'rgba(255, 255, 255, 0)';
-			// context.fill();
-			// context.strokeStyle = 'rgba(0, 0, 0, 0.08)';
-			// context.lineWidth = '2';
-			// context.stroke();
-			// context.closePath();
-			// context.fillStyle = '#fff';
-			// context.font = '30px bold sans-serif';
-			// context.textAlign = "center";
-			// context.fillText(this.index, this.x, this.y+10);
-
-			context.drawImage(weather_img, this.x, this.y*0.5, this.width, this.height);
-			}
-		}]);
-
-	return Circle;
-}();
-
-	function setLayout() {
-		canvas.width = window.innerWidth*1.2;
-		canvas.height = window.innerHeight*1.2;
-	}
-
-	function init() {
-		setLayout();
-		var x;
-		var y;
-		var speed;
-		var circle;
-		var random_math;
-
-		for (var i = 0; i < 16; i++) {
-		x = Math.random() * window.innerWidth * 1.2;
-		y = Math.random() * window.innerHeight * 0.9; //높이 random생성.
-		//y = window.innerHeight+100; //처음부터 맨 아래에서 생성하고 싶은 경우 사용.
-
-		speed = Math.random() * 0.8 + 1;
-		random_math = Math.floor(Math.random() * 400) + 300;
-
-		circle = new Circle({
-			index: i,
-			x: x,
-			y: y,
-			speed: speed,
-			radius: Math.floor(Math.random() * 30) + 20,
-			startAngle: 360,
-			endAngle: 350,
-			clockwise: false,
-			width: random_math,
-            height: random_math
-		});
-		circleArray.push(circle);
-		}
-
-		render();
-	}
-
-	function render() {
-		context.clearRect(0, 0, canvas.width, canvas.height);
-		var circle;
-
-		for (var i = 0; i < circleArray.length; i++) {
-		circle = circleArray[i];
-		circle.x += circle.speed; // 움직임을 좌에서 우로 주고 싶을 때 사용.
-		// circle.y -= circle.speed; // 움직임을 아래에서 위로 주고 싶을 때 사용.
-		// circle.y += circle.speed; // 움직임을 위에서 아래로 주고 싶을 때 사용.
-
-		// 움직임을 아래에서 위로 주고 싶을 때 사용.
-		// if (circle.y < -circle.radius) {
-		// 	circle.y = canvas.height;
-		// 	circle.x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-		// 	circle.radius = Math.floor(Math.random() * 30) + 20;
-		// }
-		//  움직임을 위에서 아래로 주고 싶을 때 사용.
-		if (circle.x > canvas.width) {
-			circle.y = Math.random() * window.innerWidth * 0.3 + Math.random() * window.innerWidth * 0.2;
-			circle.x = 0;
-			circle.radius = Math.floor(Math.random() * 30) + 20;
-		}
-
-		circle.draw();
-		}
-
-		loopCancel = requestAnimationFrame(render);
-	}
-
-	init();
-	window.addEventListener('resize', setLayout);
-};
-
-function weather_Overcast() {
-	var b_canbus = document.querySelector('#click-all-filter-landing');
-	var circleArray = [];
-	var loopCancel;
-	var canvas = document.createElement('canvas');	
-	b_canbus.appendChild(canvas);
-	b_canbus.querySelector('canvas').classList.add('weather_canvas');
-	var weather_canvas = document.querySelector('.weather_canvas');
-	var context = weather_canvas.getContext('2d');
-	weather_canvas.style.zIndex = '-1';
-
-	function toRadian(d) {
-		return d * Math.PI / 180;
-	}
-
-	var Circle =
-	/*#__PURE__*/
-	function () {
-		function Circle(info) {
-			_classCallCheck(this, Circle);
-			this.index = info.index;
-			this.x = info.x;
-			this.y = info.y;
-			this.width = info.width;
-			this.height = info.height;
-			this.speed = info.speed;
-			this.radius = info.radius;
-			this.startAngle = info.startAngle;
-			this.endAngle = info.endAngle;
-			this.clockwise = info.clockwise;
-			this.draw();
-		}
-
-		_createClass(Circle, [{
-		key: "draw",
-		value: function draw() {
-			var weather_img_src = portfolioindex_url+'/images/weather/weather_Clouds.png';
-			var weather_img = new Image();
-        	weather_img.src = weather_img_src;
-
-			// context.beginPath();
-			// context.arc(this.x, this.y, this.radius, this.startAngle, this.endAngle, toRadian(360), this.clockwise);
-			// context.fillStyle = 'rgba(255, 255, 255, 0)';
-			// context.fill();
-			// context.strokeStyle = 'rgba(0, 0, 0, 0.08)';
-			// context.lineWidth = '2';
-			// context.stroke();
-			// context.closePath();
-			// context.fillStyle = '#fff';
-			// context.font = '30px bold sans-serif';
-			// context.textAlign = "center";
-			// context.fillText(this.index, this.x, this.y+10);
-
-			context.drawImage(weather_img, this.x, this.y, this.width, this.height);
-			}
-		}]);
-
-	return Circle;
-}();
-
-	function setLayout() {
-		canvas.width = window.innerWidth*1.2;
-		canvas.height = window.innerHeight*1.2;
-	}
-
-	function init() {
-		setLayout();
-		var x;
-		var y;
-		var speed;
-		var circle;
-		var random_math;
-
-		for (var i = 0; i < 32; i++) {
-		x = Math.random() * window.innerWidth * 1.2;
-		y = Math.random() * window.innerHeight * 0.9; //높이 random생성.
-		//y = window.innerHeight+100; //처음부터 맨 아래에서 생성하고 싶은 경우 사용.
-
-		speed = Math.random() * 0.8 + 1;
-		random_math = Math.floor(Math.random() * 500) + 400;
-
-		circle = new Circle({
-			index: i,
-			x: x,
-			y: y,
-			speed: speed,
-			radius: Math.floor(Math.random() * 30) + 20,
-			startAngle: 360,
-			endAngle: 350,
-			clockwise: false,
-			width: random_math,
-            height: random_math
-		});
-		circleArray.push(circle);
-		}
-
-		render();
-	}
-
-	function render() {
-		context.clearRect(0, 0, canvas.width, canvas.height);
-		var circle;
-
-		for (var i = 0; i < circleArray.length; i++) {
-		circle = circleArray[i];
-		circle.x += circle.speed; // 움직임을 좌에서 우로 주고 싶을 때 사용.
-		// circle.y -= circle.speed; // 움직임을 아래에서 위로 주고 싶을 때 사용.
-		// circle.y += circle.speed; // 움직임을 위에서 아래로 주고 싶을 때 사용.
-
-		// 움직임을 아래에서 위로 주고 싶을 때 사용.
-		// if (circle.y < -circle.radius) {
-		// 	circle.y = canvas.height;
-		// 	circle.x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-		// 	circle.radius = Math.floor(Math.random() * 30) + 20;
-		// }
-		//  움직임을 위에서 아래로 주고 싶을 때 사용.
-		if (circle.x > canvas.width) {
-			circle.y = Math.random() * window.innerWidth;
-			circle.x = 0;
-			circle.radius = Math.floor(Math.random() * 30) + 20;
-		}
-
-		circle.draw();
-		}
-
-		loopCancel = requestAnimationFrame(render);
-	}
-
-	init();
-	window.addEventListener('resize', setLayout);
-};
-
-function weather_Mist() {
-	var b_canbus = document.querySelector('#click-all-filter-landing');
-	var circleArray = [];
-	var loopCancel;
-	var canvas = document.createElement('canvas');	
-	b_canbus.appendChild(canvas);
-	b_canbus.querySelector('canvas').classList.add('weather_canvas');
-	var weather_canvas = document.querySelector('.weather_canvas');
-	var context = weather_canvas.getContext('2d');
-	weather_canvas.style.zIndex = '-1';
-
-	function toRadian(d) {
-		return d * Math.PI / 180;
-	}
-
-	var Circle =
-	/*#__PURE__*/
-	function () {
-		function Circle(info) {
-			_classCallCheck(this, Circle);
-			this.index = info.index;
-			this.x = info.x;
-			this.y = info.y;
-			this.width = info.width;
-			this.height = info.height;
-			this.speed = info.speed;
-			this.radius = info.radius;
-			this.startAngle = info.startAngle;
-			this.endAngle = info.endAngle;
-			this.clockwise = info.clockwise;
-			this.draw();
-		}
-
-		_createClass(Circle, [{
-		key: "draw",
-		value: function draw() {
-			var weather_img_src = portfolioindex_url+'/images/weather/weather_Mist.png';
-			var weather_img = new Image();
-        	weather_img.src = weather_img_src;
-
-			// context.beginPath();
-			// context.arc(this.x, this.y, this.radius, this.startAngle, this.endAngle, toRadian(360), this.clockwise);
-			// context.fillStyle = 'rgba(255, 255, 255, 0)';
-			// context.fill();
-			// context.strokeStyle = 'rgba(0, 0, 0, 0.08)';
-			// context.lineWidth = '2';
-			// context.stroke();
-			// context.closePath();
-			// context.fillStyle = '#fff';
-			// context.font = '30px bold sans-serif';
-			// context.textAlign = "center";
-			// context.fillText(this.index, this.x, this.y+10);
-
-			context.drawImage(weather_img, this.x, this.y, this.width, this.height);
-			}
-		}]);
-
-	return Circle;
-}();
-
-	function setLayout() {
-		canvas.width = window.innerWidth*1.2;
-		canvas.height = window.innerHeight*1.2;
-	}
-
-	function init() {
-		setLayout();
-		var x;
-		var y;
-		var speed;
-		var circle;
-		var random_math;
-
-		for (var i = 0; i < 2; i++) {
-		x = 0;
-		y = Math.random() * window.innerHeight * 0.9; //높이 random생성.
-		//y = window.innerHeight+100; //처음부터 맨 아래에서 생성하고 싶은 경우 사용.
-
-		speed = Math.random() * 0.7 + 0.7;
-		random_math = Math.floor(Math.random() * 1920) + 1920;
-
-		circle = new Circle({
-			index: i,
-			x: x,
-			y: y,
-			speed: speed,
-			radius: Math.floor(Math.random() * 30) + 20,
-			startAngle: 360,
-			endAngle: 350,
-			clockwise: false,
-			width: window.innerWidth*1.2,
-            height: window.innerHeight*1.2
-		});
-		circleArray.push(circle);
-		}
-
-		render();
-	}
-
-	function render() {
-		context.clearRect(0, 0, canvas.width, canvas.height);
-		var circle;
-
-		for (var i = 0; i < circleArray.length; i++) {
-		circle = circleArray[i];
-		// circle.x += circle.speed; // 움직임을 좌에서 우로 주고 싶을 때 사용.
-		circle.y -= circle.speed; // 움직임을 아래에서 위로 주고 싶을 때 사용.
-		// circle.y += circle.speed; // 움직임을 위에서 아래로 주고 싶을 때 사용.
-
-		// 움직임을 아래에서 위로 주고 싶을 때 사용.
-		// if (circle.y < -circle.radius) {
-		// 	circle.y = canvas.height;
-		// 	circle.x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-		// 	circle.radius = Math.floor(Math.random() * 30) + 20;
-		// }
-		//  움직임을 위에서 아래로 주고 싶을 때 사용.
-		if (circle.y < -circle.radius) {
-			circle.y = canvas.height*0.6;
-			circle.x = 0;
-			circle.radius = Math.floor(Math.random() * 30) + 20;
-		}
-
-		circle.draw();
-		}
-
-		loopCancel = requestAnimationFrame(render);
-	}
-
-	init();
-	window.addEventListener('resize', setLayout);
-};
-
-function weather_Haze() {
-	var b_canbus = document.querySelector('#click-all-filter-landing');
-	var circleArray = [];
-	var loopCancel;
-	var canvas = document.createElement('canvas');	
-	b_canbus.appendChild(canvas);
-	b_canbus.querySelector('canvas').classList.add('weather_canvas');
-	var weather_canvas = document.querySelector('.weather_canvas');
-	var context = weather_canvas.getContext('2d');
-	weather_canvas.style.zIndex = '-1';
-
-	function toRadian(d) {
-		return d * Math.PI / 180;
-	}
-
-	var Circle =
-	/*#__PURE__*/
-	function () {
-		function Circle(info) {
-			_classCallCheck(this, Circle);
-			this.index = info.index;
-			this.x = info.x;
-			this.y = info.y;
-			this.width = info.width;
-			this.height = info.height;
-			this.speed = info.speed;
-			this.radius = info.radius;
-			this.startAngle = info.startAngle;
-			this.endAngle = info.endAngle;
-			this.clockwise = info.clockwise;
-			this.draw();
-		}
-
-		_createClass(Circle, [{
-		key: "draw",
-		value: function draw() {
-			var weather_img_src = portfolioindex_url+'/images/weather/weather_Hazy.png';
-			var weather_img = new Image();
-        	weather_img.src = weather_img_src;
-
-			// context.beginPath();
-			// context.arc(this.x, this.y, this.radius, this.startAngle, this.endAngle, toRadian(360), this.clockwise);
-			// context.fillStyle = 'rgba(255, 255, 255, 0)';
-			// context.fill();
-			// context.strokeStyle = 'rgba(0, 0, 0, 0.08)';
-			// context.lineWidth = '2';
-			// context.stroke();
-			// context.closePath();
-			// context.fillStyle = '#fff';
-			// context.font = '30px bold sans-serif';
-			// context.textAlign = "center";
-			// context.fillText(this.index, this.x, this.y+10);
-
-			context.drawImage(weather_img, this.x, this.y, this.width, this.height);
-			}
-		}]);
-
-	return Circle;
-}();
-
-	function setLayout() {
-		canvas.width = window.innerWidth;
-		canvas.height = window.innerHeight*1.2;
-	}
-
-	function init() {
-		setLayout();
-		var x;
-		var y;
-		var speed;
-		var circle;
-		var random_math;
-
-		for (var i = 0; i < 16; i++) {
-		x = Math.random() * window.innerWidth * 1.2; //넓이 random생성.
-		y = Math.random() * window.innerHeight * 0.9; //높이 random생성.
-		//y = window.innerHeight+100; //처음부터 맨 아래에서 생성하고 싶은 경우 사용.
-
-		speed = Math.random() * 0.8 + 1;
-		random_math = Math.floor(Math.random() * 800) + 700;
-
-		circle = new Circle({
-			index: i,
-			x: x,
-			y: y,
-			speed: speed,
-			radius: Math.floor(Math.random() * 30) + 20,
-			startAngle: 360,
-			endAngle: 350,
-			clockwise: false,
-			width: random_math,
-            height: random_math
-		});
-		circleArray.push(circle);
-		}
-
-		render();
-	}
-
-	function render() {
-		context.clearRect(0, 0, canvas.width, canvas.height);
-		var circle;
-
-		for (var i = 0; i < circleArray.length; i++) {
-		circle = circleArray[i];
-		// circle.x += circle.speed; // 움직임을 좌에서 우로 주고 싶을 때 사용.
-		circle.y -= circle.speed; // 움직임을 아래에서 위로 주고 싶을 때 사용.
-		// circle.y += circle.speed; // 움직임을 위에서 아래로 주고 싶을 때 사용.
-
-		// 움직임을 아래에서 위로 주고 싶을 때 사용.
-		// if (circle.y < -circle.radius) {
-		// 	circle.y = canvas.height;
-		// 	circle.x = Math.random() * window.innerWidth * 0.8 + Math.random() * window.innerWidth * 0.2;
-		// 	circle.radius = Math.floor(Math.random() * 30) + 20;
-		// }
-		//  움직임을 위에서 아래로 주고 싶을 때 사용.
-		if (circle.y < -circle.radius) {
-			circle.y = canvas.height;
-			circle.x = Math.random() * window.innerWidth*1.2;
-			circle.radius = Math.floor(Math.random() * 30) + 20;
-		}
-
-		circle.draw();
-		}
-
-		loopCancel = requestAnimationFrame(render);
-	}
-
-	init();
-	window.addEventListener('resize', setLayout);
-};
-
-//==========================================================
-
-	/*------------------------formmail-----------------------------*/
-
-
-	/*-------------------------------------------------------------*/
-	return false;
 });
