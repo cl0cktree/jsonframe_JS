@@ -85,6 +85,9 @@ var $ = window.$;
 		}else if((this_url=='cl0cktree.github.io/jsonframe/')||(this_url=='cl0cktree.github.io/jsonframe/index.html')||(this_url=='cl0cktree.github.io/jsonframe/sub/sub1.html')||(this_url=='cl0cktree.github.io/jsonframe/sub/sub2.html')||(this_url=='cl0cktree.github.io/jsonframe/sub/sub3.html')||(this_url=='cl0cktree.github.io/jsonframe/sub/sub4.html')||(this_url=='cl0cktree.github.io/jsonframe/sub/sub5.html')){
 			portfolioindex_url = 'https://cl0cktree.github.io/jsonframe'
 			console.log('type_8 = '+portfolioindex_url);
+		}else if((this_url=='cl0cktree.github.io/jsonframe_JS/')||(this_url=='cl0cktree.github.io/jsonframe_JS/index.html')||(this_url=='cl0cktree.github.io/jsonframe_JS/sub/sub1.html')||(this_url=='cl0cktree.github.io/jsonframe_JS/sub/sub2.html')||(this_url=='cl0cktree.github.io/jsonframe_JS/sub/sub3.html')||(this_url=='cl0cktree.github.io/jsonframe_JS/sub/sub4.html')||(this_url=='cl0cktree.github.io/jsonframe_JS/sub/sub5.html')){
+			portfolioindex_url = 'https://cl0cktree.github.io/jsonframe_JS'
+			console.log('type_8 = '+portfolioindex_url);
 		}else if((this_url=='cl0cktree.github.io/clocktree.n-e.kr/')||(this_url=='cl0cktree.github.io/clocktree.n-e.kr/index.html')||(this_url=='cl0cktree.github.io/clocktree.n-e.kr/sub/sub1.html')||(this_url=='cl0cktree.github.io/clocktree.n-e.kr/sub/sub2.html')||(this_url=='cl0cktree.github.io/clocktree.n-e.kr/sub/sub3.html')||(this_url=='cl0cktree.github.io/clocktree.n-e.kr/sub/sub4.html')||(this_url=='cl0cktree.github.io/clocktree.n-e.kr/sub/sub5.html')){
 			portfolioindex_url = 'https://cl0cktree.github.io/clocktree.n-e.kr'
 			console.log('type_9 = '+portfolioindex_url);
