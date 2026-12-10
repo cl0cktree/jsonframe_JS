@@ -53,6 +53,7 @@ var $ = window.$;
 	var footer_contaner=document.querySelector('footer .body-footer-contaner');
 	var this_url = this.location.href.split('//')[1];
 	var split_url = this.location.href.split('/').reverse()[0];
+    var nav_topmenu = document.getElementById(article1-nav1-topmenu);
 
 	function select_url(){
 		if((this_url=='www.clocktree.co.kr/')||(this_url=='www.clocktree.co.kr/index.html')||(this_url=='www.clocktree.co.kr/sub/sub1.html')||(this_url=='www.clocktree.co.kr/sub/sub2.html')||(this_url=='www.clocktree.co.kr/sub/sub3.html')||(this_url=='www.clocktree.co.kr/sub/sub4.html')||(this_url=='www.clocktree.co.kr/sub/sub5.html')){
@@ -176,7 +177,7 @@ var $ = window.$;
 						nav1_toplogo.innerHTML='<h1><a href="'+portfolioindex_url+item.cover_url+'" tabindex="0" aria-hidden="false"><img src="'+portfolioindex_url+item.cover_img+'" alt="'+item.cover_alt+'"></a></h1>';
 					};
 				});
-				if ($('#article1-nav1-topmenu1').css('display')=='block')
+				if (nav_topmenu.style.display=='block')
 				{
 					$('.body-all-header').stop().animate({'height':'150px'},100)
 					$('.article1-nav1-toplogo').stop().animate({'height':'100px'},100)
@@ -191,7 +192,7 @@ var $ = window.$;
 					$('.article1-nav1-topmenu').append('<li class="nav1-topmenu1-list" data-nav-section="'+item.nav_section+'" data-nav-kinds="'+item.nav_kinds+'" id="nav1-topmenu1-list'+headerNum+'"><a href="'+portfolioindex_url+item.nav_url+'" tabindex="0" aria-hidden=""><span class="topmenu1-list-span" id="topmenu1-list-span'+headerNum+'"  aria-hidden="">'+item.nav_title+'<span class="list-span-leftborder" aria-hidden=""></span><span class="list-span-rightborder" aria-hidden=""></span></span></a></li>')
 					$('.menu-list-ul').append('<li class="list-ul-li"><a href="'+portfolioindex_url+item.nav_url+'" id="list-ul-li'+headerNum+'" class="ul-li-img1" tabindex="0" aria-hidden="" aria-label="'+item.nav_alt+'"><span aria-hidden="">'+item.nav_alt+'</span></a></li>')
 				});
-				if($('#article1-nav1-topmenu1').css('display')=='block'){
+				if(nav_topmenu.style.display=='block'){
 					$('#article1-nav1-topmenu1').find('.nav1-topmenu1-list').children('a').attr('aria-hidden','false');
 					$('#article1-nav1-topmenu1').find('.nav1-topmenu1-list').children('a').children('span').attr('aria-hidden','false');
 					$('footer').find('.menu-list-ul').children('.list-ul-li').children('a').attr('aria-hidden','true');
@@ -490,7 +491,7 @@ var $ = window.$;
 	$('.body-all-header').on('mouseover mouseleave touchstart',function(event){
 		if (event.type=='mouseover')
 		{
-			if ($('#article1-nav1-topmenu1').css('display')=='block')
+			if (nav_topmenu.style.display=='block')
 			{
 				$('.body-all-header').stop().animate({'height':'150px'},100)
 				$('.article1-nav1-toplogo').stop().animate({'height':'100px'},100)
@@ -500,7 +501,7 @@ var $ = window.$;
 			}
 		}else if (event.type=='mouseleave')
 		{
-			if ($('#article1-nav1-topmenu1').css('display')=='block')
+			if (nav_topmenu.style.display=='block')
 			{
 				$('.body-all-header').stop().animate({'height':'50px'},100)
 				$('.article1-nav1-toplogo').stop().animate({'height':'0px'},100)
@@ -510,7 +511,7 @@ var $ = window.$;
 			}
 		}
 		else if(event.type=='touchstart'){
-			if ($('#article1-nav1-topmenu1').css('display')=='block')
+			if (nav_topmenu.style.display=='block')
 			{
 				$('.body-all-header').stop().animate({'height':'150px'},100)
 				$('.article1-nav1-toplogo').stop().animate({'height':'100px'},100)
@@ -1514,7 +1515,7 @@ var $ = window.$;
 		if(!scroll_delay_time_1){
 			scroll_delay_time_1 = setTimeout(function(){
 				scroll_delay_time_1=null;
-				if ($('#article1-nav1-topmenu1').css('display')=='block')
+				if (nav_topmenu.style.display=='block')
 				{
 					$('.body-all-header').stop().animate({'height':'50px'},100)
 					$('.article1-nav1-toplogo').stop().animate({'height':'0px'},100)
@@ -1759,7 +1760,7 @@ var $ = window.$;
 		var data_index_btn = $(this).data('btn');
 		$('.index-btn-all').css({'background':'rgba(0,0,0,1)','border':'1px solid #fff','color':'#fff'})
 		$(this).css({'background':'rgba(255,255,255,1)','border':'1px solid #000','color':'#000'})
-		if ($('#article1-nav1-topmenu1').css('display')=='block')
+		if (nav_topmenu.style.display=='block')
 		{
 			var topminus = 50;
 		}else{
@@ -1778,7 +1779,7 @@ var $ = window.$;
 				scroll_delay_time_2=null;
 				$('.article-main-scrollall').each(function(){
 					var topminus2 = 0;
-					if ($('#article1-nav1-topmenu1').css('display')=='block')
+					if (nav_topmenu.style.display=='block')
 					{
 						var topminus2 = 81;
 					}else{
@@ -2798,7 +2799,7 @@ var $ = window.$;
 			//----------------------------------------------------------------------------------------------
 			function click_move(){
 				var topminus = 0;
-				if ($('#article1-nav1-topmenu1').css('display')=='block')
+				if (nav_topmenu.style.display=='block')
 				{
 					var topminus = 50;
 				}else{
